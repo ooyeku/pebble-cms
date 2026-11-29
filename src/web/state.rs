@@ -483,10 +483,7 @@ fn strip_markdown_filter(value: &Value, _args: &HashMap<String, Value>) -> tera:
         .filter(|line| {
             let trimmed = line.trim();
             // Skip table separator rows (e.g., |---|---|)
-            if trimmed.starts_with('|') && trimmed.contains("---") {
-                return false;
-            }
-            true
+            !(trimmed.starts_with('|') && trimmed.contains("---"))
         })
         .map(|line| {
             let trimmed = line.trim_start();

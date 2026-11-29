@@ -1,0 +1,137 @@
+# Changelog
+
+All notable changes to Pebble are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and Pebble uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [1.3.0] - 2026-11-28
+
+### Added
+
+- `CHANGELOG.md`, `CONTRIBUTING.md`, and GitHub issue and pull request templates.
+- `install.sh` one-line installer that downloads the latest release binary and verifies its checksum.
+- The release workflow now publishes the crate to crates.io after the GitHub release is created.
+
+### Changed
+
+- The admin handlers are split from one large `web/handlers/admin.rs` into one module per area. This is internal only and does not change behavior.
+
+### Fixed
+
+- A `clippy::needless_bool` lint that newer stable toolchains reject.
+
+## [1.2.1] - 2026-10-07
+
+### Added
+
+- CI workflow (fmt, clippy, tests on Linux and macOS, MSRV check, weekly `cargo audit`).
+- Release workflow that builds Linux and macOS binaries (amd64 and arm64) with SHA-256 checksums.
+
+### Fixed
+
+- Security advisories in `ammonia`, `quick-xml`, and other dependencies.
+- Platform-dependent cast in the `doctor` disk-space check.
+- A flaky login lockout test and clippy warnings on Linux.
+
+## [1.2.0] - 2026-06-13
+
+### Added
+
+- API tokens can be scoped **read** or **read & write**.
+- Write endpoints: `POST`, `PUT` and `DELETE` for `/api/v1/posts` and `/api/v1/pages`.
+
+### Changed
+
+- Backups and content versioning are more robust, and slugs are validated.
+
+## [1.1.0] - 2026-04-30
+
+### Changed
+
+- Static builds no longer cap the amount of content, and `static_mode` is enabled.
+- Documentation was reorganized, and content management saw several improvements.
+
+## [1.0.0] - 2026-03-02
+
+### Added
+
+- Request timeouts. htmx is now self-hosted instead of loaded from a CDN.
+
+### Fixed
+
+- Several bugs found while hardening for 1.0. Documentation was expanded.
+
+## [0.8.0] - 2026-02-20
+
+### Added
+
+- Signed, time-limited draft preview links.
+- Content series with previous/next navigation.
+- API tokens and webhooks with HMAC signing and retries.
+- `snippet` shortcode.
+- `pebble doctor`, Docker support, and `pebble migrate rollback`.
+
+### Changed
+
+- The crate was renamed to `pebble-cms`.
+
+## [0.7.0] - 2026-02-08
+
+### Added
+
+- Content versioning with history, diff and restore.
+- Audit logging.
+- The theme catalog grew to 15 themes.
+
+### Changed
+
+- Content updates now run in transactions.
+
+## [0.6.0] - 2026-02-03
+
+### Added
+
+- Privacy-respecting analytics with a dashboard and real-time view.
+- `pebble rerender`.
+
+## [0.5.0] - 2026-01-25
+
+### Added
+
+- Analytics pageview tracking, a database health dashboard, and media shortcodes.
+- Multi-site registry.
+
+### Security
+
+- HTML sanitization and input validation.
+
+## [0.2.0] - 2026-01-20
+
+### Added
+
+- Image optimization with WebP conversion and responsive variants.
+- `backup`, `build` and `import` commands.
+- Scheduled publishing, homepage customization, and theme customization.
+
+### Security
+
+- CSRF protection, login rate limiting, and security headers.
+
+## [0.1.0] - 2026-01-18
+
+- Initial release.
+
+[Unreleased]: https://github.com/ooyeku/pebble-cms/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/ooyeku/pebble-cms/compare/v1.2.1...v1.3.0
+[1.2.1]: https://github.com/ooyeku/pebble-cms/releases/tag/v1.2.1
+[1.2.0]: https://crates.io/crates/pebble-cms/1.2.0
+[1.1.0]: https://crates.io/crates/pebble-cms/1.1.0
+[1.0.0]: https://crates.io/crates/pebble-cms/1.0.0
+[0.8.0]: https://github.com/ooyeku/pebble-cms/commits/master
+[0.7.0]: https://github.com/ooyeku/pebble-cms/commits/master
+[0.6.0]: https://github.com/ooyeku/pebble-cms/commits/master
+[0.5.0]: https://github.com/ooyeku/pebble-cms/commits/master
+[0.2.0]: https://github.com/ooyeku/pebble-cms/commits/master
+[0.1.0]: https://github.com/ooyeku/pebble-cms/commits/master

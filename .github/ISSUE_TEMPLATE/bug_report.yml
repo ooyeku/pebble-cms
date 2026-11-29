@@ -1,0 +1,47 @@
+name: Bug report
+description: Something in Pebble isn't working as expected
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. pebble init my-site
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Pebble version
+      description: Output of `pebble --version`
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: How are you running Pebble?
+      options:
+        - pebble serve (development)
+        - pebble deploy (production)
+        - pebble build (static site)
+        - Docker
+        - Other
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: e.g. Ubuntu 24.04, macOS 15
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or `pebble doctor` output
+      render: shell

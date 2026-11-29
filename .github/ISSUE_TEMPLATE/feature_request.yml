@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest an idea for Pebble
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Pebble aims to stay a single binary with no external services. Ideas that fit that goal are the most likely to land.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Describe the situation, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What would you like Pebble to do?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Workarounds you've tried
