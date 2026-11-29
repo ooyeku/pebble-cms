@@ -153,7 +153,7 @@ fn restore_backup(archive_path: &Path, config: &Config) -> Result<()> {
 
     for i in 0..archive.len() {
         let mut file = archive.by_index(i)?;
-        let name = file.name().to_string();
+        let name = file.name()?.to_string();
 
         if name == "manifest.json" {
             continue;
