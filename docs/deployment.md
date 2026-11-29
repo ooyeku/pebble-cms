@@ -10,20 +10,43 @@ This guide covers deploying Pebble CMS on a Linux server with HTTPS, a reverse p
 
 ## 1. Install Pebble
 
-### From source
+### Install script (recommended)
+
+Install the prebuilt binary system-wide so the service user can run it. The script picks the right binary for your architecture (amd64 or arm64) and verifies its SHA-256 checksum before installing:
 
 ```bash
-cargo install --path .
+curl -fsSL https://raw.githubusercontent.com/ooyeku/pebble-cms/master/install.sh \
+  | sudo env PEBBLE_INSTALL_DIR=/usr/local/bin sh
 ```
 
-### From release binary
-
-Download the latest release and place it in your PATH:
+For reproducible deployments, pin a release with `PEBBLE_VERSION`:
 
 ```bash
-curl -L https://github.com/ooyeku/pebble-cms/releases/latest/download/pebble-linux-amd64 -o /usr/local/bin/pebble
-chmod +x /usr/local/bin/pebble
+curl -fsSL https://raw.githubusercontent.com/ooyeku/pebble-cms/master/install.sh \
+  | sudo env PEBBLE_VERSION=v1.3.0 PEBBLE_INSTALL_DIR=/usr/local/bin sh
 ```
+
+### Manual download
+
+If you'd rather not pipe a script to a shell, download and verify the binary yourself. Use `pebble-linux-arm64` on ARM servers:
+
+```bash
+curl -fLO https://github.com/ooyeku/pebble-cms/releases/latest/download/pebble-linux-amd64
+curl -fLO https://github.com/ooyeku/pebble-cms/releases/latest/download/pebble-linux-amd64.sha256
+sha256sum -c pebble-linux-amd64.sha256
+sudo install -m 755 pebble-linux-amd64 /usr/local/bin/pebble
+```
+
+### From crates.io or source
+
+Both need Rust 1.89 or later on the server:
+
+```bash
+cargo install pebble-cms          # from crates.io
+cargo install --path .            # from a clone of the repository
+```
+
+`cargo install` puts the binary in `~/.cargo/bin`. Copy it to `/usr/local/bin` so the `pebble` service user can run it.
 
 ## 2. Initial setup
 
@@ -215,9 +238,16 @@ pebble doctor
 
 ## 9. Updating
 
+Check the [CHANGELOG](../CHANGELOG.md) for anything that needs attention before you upgrade.
+
 ```bash
-# Download or build the new binary
-cargo install --path .  # or download new release
+# Take a backup first
+cd /opt/pebble/site
+sudo -u pebble pebble backup create
+
+# Install the new binary (rerunning the install script replaces it in place)
+curl -fsSL https://raw.githubusercontent.com/ooyeku/pebble-cms/master/install.sh \
+  | sudo env PEBBLE_INSTALL_DIR=/usr/local/bin sh
 
 # Restart the service
 sudo systemctl restart pebble
