@@ -10,7 +10,7 @@ Thanks for your interest in Pebble! Bug reports, theme fixes, docs improvements 
 
 ## Getting set up
 
-You need a Rust toolchain at or above the MSRV in `Cargo.toml` (currently 1.88).
+You need a Rust toolchain at or above the MSRV in `Cargo.toml` (currently 1.89).
 
 ```bash
 git clone https://github.com/ooyeku/pebble-cms

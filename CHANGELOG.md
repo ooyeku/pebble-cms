@@ -17,10 +17,18 @@ All notable changes to Pebble are documented here. The format follows
 ### Changed
 
 - The admin handlers are split from one large `web/handlers/admin.rs` into one module per area. This is internal only and does not change behavior.
+- **Minimum supported Rust version is now 1.89** (was 1.88), because the patched `rusqlite` requires it. The Docker build image is updated to match.
 
 ### Fixed
 
 - A `clippy::needless_bool` lint that newer stable toolchains reject.
+
+### Security
+
+- Updated dependencies to fix 17 RustSec advisories, including:
+  - mutation-XSS and CSS `url()` escaping bugs in `ammonia`, the HTML sanitizer
+  - a C SQLite CVE, by moving to `rusqlite` 0.42 / `libsqlite3-sys` 0.40
+  - advisories in `zip` (now 9.x), `tokio`, `url`, `cookie`, `rand`, `anyhow` and `zstd`
 
 ## [1.2.1] - 2026-10-07
 
