@@ -46,6 +46,12 @@ Most CMS platforms ask you to manage a database server, a runtime, a package man
 ### Install
 
 ```bash
+# Prebuilt binary (Linux and macOS, amd64/arm64), checksum-verified
+curl -fsSL https://raw.githubusercontent.com/ooyeku/pebble-cms/master/install.sh | sh
+
+# From crates.io
+cargo install pebble-cms
+
 # Build from source
 cargo install --path .
 
