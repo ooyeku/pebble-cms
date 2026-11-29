@@ -150,18 +150,60 @@ Everything you need to set up, configure, and run a Pebble site. This guide cove
 
 ### Installation
 
-Pebble compiles to a single binary with no runtime dependencies.
+Pebble compiles to a single binary with no runtime dependencies. Pick whichever install method suits you.
+
+#### Install script (recommended)
+
+Prebuilt binaries are published for Linux and macOS on amd64 and arm64. The install script detects your platform, downloads the matching binary from the latest GitHub release, verifies its SHA-256 checksum, and installs it to `~/.local/bin`:
 
 ```bash
-# Clone the repository
+curl -fsSL https://raw.githubusercontent.com/ooyeku/pebble-cms/master/install.sh | sh
+```
+
+Two environment variables change its behavior:
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `PEBBLE_VERSION` | `latest` | Release tag to install, e.g. `v1.3.0` |
+| `PEBBLE_INSTALL_DIR` | `~/.local/bin` | Directory to install the binary into |
+
+```bash
+# Install a specific version system-wide
+curl -fsSL https://raw.githubusercontent.com/ooyeku/pebble-cms/master/install.sh \
+  | sudo env PEBBLE_VERSION=v1.3.0 PEBBLE_INSTALL_DIR=/usr/local/bin sh
+```
+
+If the install directory isn't on your `PATH`, the script prints the line to add to your shell profile.
+
+#### Manual download
+
+Each [GitHub release](https://github.com/ooyeku/pebble-cms/releases) contains `pebble-<os>-<arch>` binaries (`linux-amd64`, `linux-arm64`, `darwin-amd64`, `darwin-arm64`), each with a `.sha256` checksum file:
+
+```bash
+curl -fLO https://github.com/ooyeku/pebble-cms/releases/latest/download/pebble-linux-amd64
+curl -fLO https://github.com/ooyeku/pebble-cms/releases/latest/download/pebble-linux-amd64.sha256
+sha256sum -c pebble-linux-amd64.sha256     # macOS: shasum -a 256 -c pebble-darwin-arm64.sha256
+chmod +x pebble-linux-amd64
+mv pebble-linux-amd64 ~/.local/bin/pebble
+```
+
+#### From crates.io
+
+```bash
+cargo install pebble-cms
+```
+
+This builds from source and installs the `pebble` binary into `~/.cargo/bin`.
+
+#### From source
+
+```bash
 git clone https://github.com/ooyeku/pebble-cms.git
 cd pebble-cms
-
-# Build and install
 cargo install --path .
 ```
 
-For an optimized production binary:
+To build an optimized binary without installing it:
 
 ```bash
 cargo build --release
@@ -170,7 +212,13 @@ cargo build --release
 
 The release build enables LTO, strips debug symbols, and produces a compact binary.
 
-**Requirements**: Rust 1.89 or later.
+**Requirements for building** (crates.io or source): Rust 1.89 or later. The prebuilt binaries need no toolchain.
+
+Check the installation with:
+
+```bash
+pebble --version
+```
 
 ### Creating Your First Site
 

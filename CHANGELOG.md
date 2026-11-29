@@ -6,6 +6,10 @@ All notable changes to Pebble are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The usage and deployment guides now cover the install script, verified manual downloads, and `cargo install pebble-cms`, and the deployment guide's upgrade steps start with a backup.
+
 ## [1.3.0] - 2026-11-28
 
 ### Added
