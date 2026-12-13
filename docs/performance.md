@@ -7,13 +7,13 @@ This document provides a methodology for benchmarking Pebble CMS and reference p
 **Tool:** [oha](https://github.com/hatoo/oha) (or `wrk` / `hey` as alternatives)
 
 **Reference dataset:**
-- 100 published posts with tags and markdown content
+- 100 published posts (about 500 words each, with a code block), each with 3 tags
 - 20 published pages
 - 50 tags
-- 10 media files
-- SQLite database ~2 MB
+- About 50,000 rows already in `analytics_events`, so the numbers reflect a site that has seen traffic
+- SQLite database: about 13 MB with that analytics history, about 1.3 MB without it
 
-**Environment:** Single-core VPS, 1 GB RAM, SSD storage (representative of a $5/mo cloud instance).
+**Environment for the numbers below:** a 2.1 GHz Xeon cloud VM. Pebble is pinned to one core with `taskset -c 0` to approximate a 1 vCPU VPS, and `oha` runs on the other cores. It runs in production mode (`pebble deploy`) from a release build. Responses are gzip-compressed, as a browser would request them.
 
 ## Benchmark Commands
 
@@ -39,35 +39,41 @@ oha -n 10000 -c 50 http://127.0.0.1:8080/health
 
 ## Reference Performance Table
 
-Results will vary by hardware. These are reference numbers on a 1-core, 1 GB RAM VPS:
+Pebble 1.4 (development branch), 10,000 requests per route at 50 concurrent connections, after a 1,000-request warm-up:
 
 | Endpoint | RPS | p50 (ms) | p99 (ms) | Notes |
 |----------|-----|----------|----------|-------|
-| `GET /health` | — | — | — | Baseline |
-| `GET /` | — | — | — | Homepage with hero + posts |
-| `GET /posts` | — | — | — | Paginated listing |
-| `GET /posts/:slug` | — | — | — | Single post render |
-| `GET /search?q=term` | — | — | — | FTS5 search |
-| `GET /api/v1/posts` | — | — | — | JSON API |
+| `GET /health` | 19,172 | 2.8 | 3.8 | Baseline, no database or template work |
+| `GET /` | 330 | 157 | 205 | Homepage with hero and post list |
+| `GET /posts` | 376 | 140 | 159 | Paginated listing |
+| `GET /posts/:slug` | 701 | 74 | 90 | Single post render |
+| `GET /search?q=term` | 477 | 110 | 122 | FTS5 search |
+| `GET /api/v1/posts` | 522 | 102 | 116 | JSON API, first page |
 
-> Run the benchmarks on your target hardware to fill in these values.
+At 50 concurrent connections on one core, p50 is mostly queueing: a single request to `/posts/:slug` takes about 1.4 ms of CPU.
+
+**Where the time goes.** Every public page currently inlines the full CSS bundle (about 130 KB, mostly theme definitions), so each HTML response is 140-155 KB before compression, and gzip takes most of the per-request CPU. Serving the stylesheet as a separate, cacheable file is planned for 1.4 and should raise the HTML routes well above these numbers.
+
+> Results vary by hardware. Run the benchmarks on your target machine before sizing a deployment.
 
 ## Memory Profile
 
+Measured during the benchmark run above:
+
 | Metric | Value |
 |--------|-------|
-| RSS at startup | ~10-15 MB |
-| RSS under load (50 concurrent) | ~25-40 MB |
-| Peak RSS | ~50 MB |
+| RSS at startup | ~26 MB |
+| RSS after the full run | ~36 MB |
+| Peak RSS | ~39 MB |
 
-Pebble's memory footprint is intentionally small. SQLite operates within the configured `cache_size` (~64 MB page cache) and `mmap_size` (128 MB), but actual RSS depends on working set size.
+SQLite operates within the configured `cache_size` (~64 MB page cache) and `mmap_size` (128 MB), so RSS grows with the working set on larger sites.
 
 ## Binary Size
 
 | Build | Size |
 |-------|------|
-| Debug | ~60-80 MB |
-| Release (with LTO + strip) | ~8-12 MB |
+| Debug | ~330 MB |
+| Release (with LTO + strip) | ~20 MB |
 
 Release profile settings in `Cargo.toml`:
 ```toml
@@ -80,7 +86,7 @@ panic = "abort"
 
 ## Cold Start Time
 
-Pebble starts in under 100ms on typical hardware. The startup sequence:
+Pebble starts in under 50 ms on the reference machine, measured from launch to the first successful `/health` response. The startup sequence:
 
 1. Load and validate config (~1ms)
 2. Open SQLite connection pool (~5ms)
