@@ -495,7 +495,7 @@ Manage global Pebble configuration stored in `~/.pebble/config.toml`.
 ```bash
 pebble config list                                 # Show all settings
 pebble config get defaults.theme                   # Get a specific value
-pebble config set defaults.theme minimal           # Set a value
+pebble config set defaults.theme chalk             # Set a value
 pebble config remove defaults.theme                # Remove (reset to default)
 pebble config path                                 # Show config file path
 ```
@@ -520,7 +520,7 @@ pebble registry path mysite                        # Show a site's directory
 pebble registry rerender mysite                    # Re-render content
 pebble registry config mysite                      # View site config
 pebble registry config mysite get theme.name       # Get a config value
-pebble registry config mysite set theme.name serif # Set a config value
+pebble registry config mysite set theme.name folio # Set a config value
 pebble registry config mysite edit                 # Open config in $EDITOR
 ```
 
@@ -580,7 +580,7 @@ max_upload_size = "10MB"       # Maximum file upload size
 
 ```toml
 [theme]
-name = "default"               # One of 15 built-in themes (see Themes section)
+name = "pebble"                # One of 4 built-in themes (see Themes section)
 ```
 
 ### Theme Customization
@@ -967,21 +967,23 @@ The browser automatically selects the best size for the viewer's screen and conn
 
 | Theme | Style |
 |-------|-------|
-| `default` | Clean, modern design with balanced spacing |
-| `minimal` | Stripped-down, content-focused with minimal decoration |
-| `magazine` | Multi-column, editorial layout |
-| `brutalist` | Bold, unconventional aesthetics |
-| `neon` | Dark theme with vibrant accent colors |
-| `serif` | Classic, serif-focused typography |
-| `ocean` | Cool, blue-toned palette |
-| `midnight` | Deep dark theme with soft accents |
-| `botanical` | Nature-inspired, earthy color palette |
-| `monochrome` | Black and white, no color distractions |
-| `coral` | Warm, coral-accented palette |
-| `terminal` | Green-on-black monospace aesthetic |
-| `nordic` | Clean, Scandinavian-inspired design |
-| `sunset` | Warm gradient tones |
-| `typewriter` | Classic typewriter-inspired monospace look |
+| `pebble` | The default. Warm paper, Recursive headings, Literata body text, light and dark mode |
+| `basalt` | Always dark and monospace throughout, for code-heavy blogs |
+| `chalk` | System fonts only, so pages load no font files |
+| `folio` | Serif display type and a large lead post, for essays and photography |
+
+Pebble ships Recursive and Literata (both under the SIL Open Font License) inside the binary, so no theme makes a request to a font CDN.
+
+#### Theme names from Pebble 1.3
+
+The fifteen themes from earlier releases were folded into these four. Old names keep working and resolve as follows:
+
+| Old name | Resolves to |
+|----------|-------------|
+| `default`, `ocean`, `botanical`, `nordic`, `coral`, `sunset` | `pebble` |
+| `midnight`, `neon`, `terminal` | `basalt` |
+| `minimal`, `monochrome`, `typewriter`, `brutalist` | `chalk` |
+| `magazine`, `serif` | `folio` |
 
 ### Setting a Theme
 
@@ -989,7 +991,7 @@ In `pebble.toml`:
 
 ```toml
 [theme]
-name = "minimal"
+name = "chalk"
 ```
 
 Or through the admin panel at **Settings**.
@@ -997,18 +999,18 @@ Or through the admin panel at **Settings**.
 Or via the registry CLI:
 
 ```bash
-pebble registry config mysite set theme.name serif
+pebble registry config mysite set theme.name folio
 ```
 
 ### Customizing Colors and Typography
 
 Add a `[theme.custom]` section to override any theme's defaults. See the [Theme Customization](#theme-customization) section in the configuration reference for all available properties.
 
-Example -- applying a custom color scheme to the minimal theme:
+Example -- applying a custom color scheme to the chalk theme:
 
 ```toml
 [theme]
-name = "minimal"
+name = "chalk"
 
 [theme.custom]
 primary_color = "#2d6a4f"
@@ -1020,9 +1022,7 @@ heading_font_family = "'Playfair Display', Georgia, serif"
 
 ### Dark Mode
 
-All themes support both light and dark modes. Users can toggle between them using the theme toggle button.
-
-Most themes default to light mode. Three themes default to dark mode: **neon**, **midnight**, and **terminal**. These use dark mode as their base and override styles for light mode.
+`pebble`, `chalk` and `folio` follow the reader's system setting, and readers can switch with the light/dark toggle in the header. `basalt` is always dark and hides the toggle.
 
 ---
 
@@ -1491,7 +1491,7 @@ pebble registry config mysite
 pebble registry config mysite get theme.name
 
 # Set a value
-pebble registry config mysite set theme.name minimal
+pebble registry config mysite set theme.name chalk
 pebble registry config mysite set content.posts_per_page 20
 pebble registry config mysite set theme.custom.primary_color "#e63946"
 
@@ -1631,7 +1631,7 @@ Global settings are stored in `~/.pebble/config.toml` and managed through `pebbl
 |-----|-------------|---------|
 | `defaults.author` | Default author name | System username |
 | `defaults.language` | Default language code | `en` |
-| `defaults.theme` | Default theme for new sites | `default` |
+| `defaults.theme` | Default theme for new sites | `pebble` |
 | `defaults.posts_per_page` | Default posts per page | `10` |
 | `defaults.excerpt_length` | Default excerpt character limit | `200` |
 | `defaults.dev_port` | Default development server port | `3000` |

@@ -37,7 +37,7 @@ Most CMS platforms ask you to manage a database server, a runtime, a package man
 
 **Import and export freely.** Bring your WordPress or Ghost site with one command. Export to Hugo or Zola at any time. Your content is never locked in.
 
-**Opinionated defaults, practical control.** Fifteen built-in themes. Automatic image optimization with responsive WebP variants. Syntax-highlighted code blocks. RSS feeds. Sitemaps. Analytics. Audit logging. Content versioning. All included, many options configurable, all without plugins.
+**Opinionated defaults, practical control.** Four built-in themes. Automatic image optimization with responsive WebP variants. Syntax-highlighted code blocks. RSS feeds. Sitemaps. Analytics. Audit logging. Content versioning. All included, many options configurable, all without plugins.
 
 ---
 
@@ -132,14 +132,16 @@ docker run -p 8080:8080 -v pebble-data:/data pebble
 
 ### Themes
 
-Fifteen built-in themes, all supporting light and dark mode:
+Four built-in themes:
 
-| | | | |
-|---|---|---|---|
-| default | minimal | magazine | brutalist |
-| neon | serif | ocean | midnight |
-| botanical | monochrome | coral | terminal |
-| nordic | sunset | typewriter | |
+| Theme | Style |
+|---|---|
+| pebble | The default. Warm paper, Recursive headings, Literata body text, light and dark mode |
+| basalt | Always dark, monospace throughout. Made for code-heavy blogs |
+| chalk | System fonts only, so pages load no font files at all |
+| folio | Serif display type and a large lead post, for essays and photography |
+
+Older theme names from Pebble 1.3 still work and map to the closest of the four.
 
 Every theme can be customized with your own colors, fonts, and spacing via `pebble.toml`. No CSS editing required.
 
@@ -374,7 +376,7 @@ pebble (single binary)
 | Dynamic + Static | Both | Dynamic only | Dynamic only | Static only |
 | Database | SQLite (embedded) | MySQL/MariaDB | MySQL | None (files) |
 | Image optimization | Automatic | Plugins | Built-in | External tools |
-| Themes | 15 built-in | Install separately | Install separately | Install separately |
+| Themes | 4 built-in | Install separately | Install separately | Install separately |
 | Analytics | Built-in | Plugins | Built-in | External service |
 | API | Built-in (token auth) | Built-in (REST) | Built-in (REST) | None |
 
