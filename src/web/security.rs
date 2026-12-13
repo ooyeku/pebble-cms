@@ -5,6 +5,7 @@ use axum::http::header::HeaderValue;
 use axum::http::{header, HeaderMap, Method, Request, Response, StatusCode};
 use axum::middleware::Next;
 use axum::response::IntoResponse;
+use axum::Extension;
 use axum_extra::extract::CookieJar;
 use once_cell::sync::Lazy;
 use std::collections::HashMap;
@@ -211,7 +212,7 @@ pub async fn csrf_middleware(
 /// Keyed by session cookie so legitimate multi-user setups aren't penalized.
 pub async fn write_rate_limit_middleware(
     State(state): State<Arc<AppState>>,
-    connect_info: Option<ConnectInfo<SocketAddr>>,
+    connect_info: Option<Extension<ConnectInfo<SocketAddr>>>,
     request: Request<Body>,
     next: Next,
 ) -> Response<Body> {
@@ -234,7 +235,7 @@ pub async fn write_rate_limit_middleware(
         .map(|c| format!("write:{}", c.value()))
         .unwrap_or_else(|| {
             let ip = connect_info
-                .map(|ci| ci.0.ip().to_string())
+                .map(|Extension(ConnectInfo(addr))| addr.ip().to_string())
                 .unwrap_or_else(|| "unknown".to_string());
             format!("write:{}", ip)
         });
