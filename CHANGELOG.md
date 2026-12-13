@@ -22,6 +22,10 @@ All notable changes to Pebble are documented here. The format follows
 
 - The unverified WCAG 2.1 AA claim in the crate description.
 
+### Security
+
+- Updated `serde_json` to 1.0.157 for RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659.
+
 ## [1.3.0] - 2026-11-28
 
 ### Added
