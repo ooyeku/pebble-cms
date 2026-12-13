@@ -432,22 +432,28 @@ mod tests {
 
         #[test]
         fn test_available_themes() {
-            assert_eq!(ThemeConfig::AVAILABLE_THEMES.len(), 15);
-            assert!(ThemeConfig::AVAILABLE_THEMES.contains(&"default"));
-            assert!(ThemeConfig::AVAILABLE_THEMES.contains(&"minimal"));
-            assert!(ThemeConfig::AVAILABLE_THEMES.contains(&"magazine"));
-            assert!(ThemeConfig::AVAILABLE_THEMES.contains(&"brutalist"));
-            assert!(ThemeConfig::AVAILABLE_THEMES.contains(&"neon"));
-            assert!(ThemeConfig::AVAILABLE_THEMES.contains(&"serif"));
-            assert!(ThemeConfig::AVAILABLE_THEMES.contains(&"ocean"));
-            assert!(ThemeConfig::AVAILABLE_THEMES.contains(&"midnight"));
-            assert!(ThemeConfig::AVAILABLE_THEMES.contains(&"botanical"));
-            assert!(ThemeConfig::AVAILABLE_THEMES.contains(&"monochrome"));
-            assert!(ThemeConfig::AVAILABLE_THEMES.contains(&"coral"));
-            assert!(ThemeConfig::AVAILABLE_THEMES.contains(&"terminal"));
-            assert!(ThemeConfig::AVAILABLE_THEMES.contains(&"nordic"));
-            assert!(ThemeConfig::AVAILABLE_THEMES.contains(&"sunset"));
-            assert!(ThemeConfig::AVAILABLE_THEMES.contains(&"typewriter"));
+            assert_eq!(
+                ThemeConfig::AVAILABLE_THEMES,
+                ["pebble", "basalt", "chalk", "folio"]
+            );
+        }
+
+        #[test]
+        fn test_legacy_themes_resolve() {
+            for (old, new) in ThemeConfig::LEGACY_THEMES {
+                assert!(ThemeConfig::AVAILABLE_THEMES.contains(&new));
+                assert_eq!(ThemeConfig::canonical_name(old), Some(new));
+            }
+            assert_eq!(ThemeConfig::canonical_name("default"), Some("pebble"));
+            assert_eq!(ThemeConfig::canonical_name("terminal"), Some("basalt"));
+            assert_eq!(ThemeConfig::canonical_name("folio"), Some("folio"));
+            assert_eq!(ThemeConfig::canonical_name("invalid"), None);
+
+            let legacy = ThemeConfig {
+                name: "ocean".to_string(),
+                custom: Default::default(),
+            };
+            assert_eq!(legacy.resolved_name(), "pebble");
         }
 
         #[test]
@@ -467,6 +473,10 @@ mod tests {
             assert!(ThemeConfig::is_valid_theme("nordic"));
             assert!(ThemeConfig::is_valid_theme("sunset"));
             assert!(ThemeConfig::is_valid_theme("typewriter"));
+            assert!(ThemeConfig::is_valid_theme("pebble"));
+            assert!(ThemeConfig::is_valid_theme("basalt"));
+            assert!(ThemeConfig::is_valid_theme("chalk"));
+            assert!(ThemeConfig::is_valid_theme("folio"));
             assert!(!ThemeConfig::is_valid_theme("invalid"));
             assert!(!ThemeConfig::is_valid_theme(""));
         }

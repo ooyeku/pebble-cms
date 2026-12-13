@@ -171,26 +171,49 @@ impl CustomThemeOptions {
 }
 
 impl ThemeConfig {
-    pub const AVAILABLE_THEMES: [&'static str; 15] = [
-        "default",
-        "minimal",
-        "magazine",
-        "brutalist",
-        "neon",
-        "serif",
-        "ocean",
-        "midnight",
-        "botanical",
-        "monochrome",
-        "coral",
-        "terminal",
-        "nordic",
-        "sunset",
-        "typewriter",
+    pub const AVAILABLE_THEMES: [&'static str; 4] = ["pebble", "basalt", "chalk", "folio"];
+
+    /// Themes that existed before 1.4, and the theme each one now maps to.
+    /// Old configs keep working; the name is resolved when pages render.
+    pub const LEGACY_THEMES: [(&'static str, &'static str); 15] = [
+        ("default", "pebble"),
+        ("ocean", "pebble"),
+        ("botanical", "pebble"),
+        ("nordic", "pebble"),
+        ("coral", "pebble"),
+        ("sunset", "pebble"),
+        ("midnight", "basalt"),
+        ("neon", "basalt"),
+        ("terminal", "basalt"),
+        ("minimal", "chalk"),
+        ("monochrome", "chalk"),
+        ("typewriter", "chalk"),
+        ("brutalist", "chalk"),
+        ("magazine", "folio"),
+        ("serif", "folio"),
     ];
 
+    /// Resolve a theme name, including pre-1.4 names, to a current theme.
+    pub fn canonical_name(name: &str) -> Option<&'static str> {
+        Self::AVAILABLE_THEMES
+            .iter()
+            .copied()
+            .find(|t| *t == name)
+            .or_else(|| {
+                Self::LEGACY_THEMES
+                    .iter()
+                    .find(|(old, _)| *old == name)
+                    .map(|(_, new)| *new)
+            })
+    }
+
+    /// The theme to render with. Falls back to the default theme.
+    pub fn resolved_name(&self) -> &'static str {
+        Self::canonical_name(&self.name).unwrap_or(Self::AVAILABLE_THEMES[0])
+    }
+
     pub fn validate(&self) -> Result<()> {
-        if !Self::AVAILABLE_THEMES.contains(&self.name.as_str()) {
+        if Self::canonical_name(&self.name).is_none() {
             anyhow::bail!(
                 "Invalid theme '{}'. Available themes: {}",
                 self.name,
@@ -201,7 +224,7 @@ impl ThemeConfig {
     }
 
     pub fn is_valid_theme(name: &str) -> bool {
-        Self::AVAILABLE_THEMES.contains(&name)
+        Self::canonical_name(name).is_some()
     }
 }
 
@@ -405,7 +428,7 @@ impl MediaConfig {
 }
 
 fn default_theme() -> String {
-    "default".to_string()
+    "pebble".to_string()
 }
 
 fn default_session_lifetime() -> String {

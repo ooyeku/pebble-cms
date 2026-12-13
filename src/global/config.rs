@@ -71,7 +71,7 @@ fn default_language() -> String {
 }
 
 fn default_theme() -> String {
-    "default".to_string()
+    "pebble".to_string()
 }
 
 fn default_posts_per_page() -> usize {
