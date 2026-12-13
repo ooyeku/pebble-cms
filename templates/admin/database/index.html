@@ -79,15 +79,15 @@ content %}
     }
     .health-badge.good {
         background: rgba(16, 185, 129, 0.1);
-        color: #10b981;
+        color: var(--color-success);
     }
     .health-badge.warning {
         background: rgba(245, 158, 11, 0.1);
-        color: #f59e0b;
+        color: var(--color-warning);
     }
     .health-badge.error {
         background: rgba(239, 68, 68, 0.1);
-        color: #ef4444;
+        color: var(--color-danger);
     }
     .health-badge .dot {
         width: 6px;
@@ -121,7 +121,7 @@ content %}
         color: var(--color-primary);
     }
     .recommendations .icon.warning {
-        color: #f59e0b;
+        color: var(--color-warning);
     }
     .compile-options {
         display: flex;
@@ -168,13 +168,13 @@ content %}
     }
     /* Ensure Vacuum button visibility across all themes */
     .action-btn.vacuum-btn {
-        background: #7c3aed;
+        background: var(--color-primary);
         color: #fff;
-        border-color: #7c3aed;
+        border-color: var(--color-primary);
     }
     .action-btn.vacuum-btn:hover {
-        background: #6d28d9;
-        border-color: #6d28d9;
+        background: var(--color-primary-hover);
+        border-color: var(--color-primary-hover);
     }
     .action-btn svg {
         width: 16px;
@@ -215,13 +215,13 @@ content %}
         transition: width 0.3s ease;
     }
     .progress-bar-fill.good {
-        background: #10b981;
+        background: var(--color-success);
     }
     .progress-bar-fill.warning {
-        background: #f59e0b;
+        background: var(--color-warning);
     }
     .progress-bar-fill.error {
-        background: #ef4444;
+        background: var(--color-danger);
     }
 </style>
 

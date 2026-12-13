@@ -284,36 +284,36 @@ endblock %} {% block content %}
     .action-badge.action-tag_create,
     .action-badge.action-upload {
         background: rgba(16, 185, 129, 0.15);
-        color: #10b981;
+        color: var(--color-success);
     }
     .action-badge.action-update,
     .action-badge.action-user_update,
     .action-badge.action-settings_update {
         background: rgba(59, 130, 246, 0.15);
-        color: #3b82f6;
+        color: var(--color-primary);
     }
     .action-badge.action-delete,
     .action-badge.action-user_delete,
     .action-badge.action-tag_delete,
     .action-badge.action-media_delete {
         background: rgba(239, 68, 68, 0.15);
-        color: #ef4444;
+        color: var(--color-danger);
     }
     .action-badge.action-publish {
         background: rgba(16, 185, 129, 0.15);
-        color: #10b981;
+        color: var(--color-success);
     }
     .action-badge.action-login {
         background: rgba(139, 92, 246, 0.15);
-        color: #8b5cf6;
+        color: var(--color-primary);
     }
     .action-badge.action-login_failed {
         background: rgba(239, 68, 68, 0.15);
-        color: #ef4444;
+        color: var(--color-danger);
     }
     .action-badge.action-logout {
         background: rgba(107, 114, 128, 0.15);
-        color: #6b7280;
+        color: var(--text-muted);
     }
 
     .category-badge {
@@ -333,11 +333,11 @@ endblock %} {% block content %}
     }
     .status-badge.success {
         background: rgba(16, 185, 129, 0.15);
-        color: #10b981;
+        color: var(--color-success);
     }
     .status-badge.failure {
         background: rgba(239, 68, 68, 0.15);
-        color: #ef4444;
+        color: var(--color-danger);
     }
 
     .role-badge {
@@ -349,31 +349,31 @@ endblock %} {% block content %}
     }
     .role-badge.role-admin {
         background: rgba(139, 92, 246, 0.15);
-        color: #8b5cf6;
+        color: var(--color-primary);
     }
     .role-badge.role-author {
         background: rgba(59, 130, 246, 0.15);
-        color: #3b82f6;
+        color: var(--color-primary);
     }
     .role-badge.role-viewer {
         background: rgba(107, 114, 128, 0.15);
-        color: #6b7280;
+        color: var(--text-muted);
     }
 
     .error-card {
         padding: 1.25rem;
-        border-left: 4px solid #ef4444;
+        border-left: 4px solid var(--color-danger);
     }
     .error-card h3 {
         margin: 0 0 0.75rem;
         font-size: 0.875rem;
         font-weight: 600;
-        color: #ef4444;
+        color: var(--color-danger);
     }
     .error-message {
         font-family: var(--font-mono);
         font-size: 0.875rem;
-        color: #ef4444;
+        color: var(--color-danger);
         background: rgba(239, 68, 68, 0.05);
         padding: 0.75rem;
         border-radius: var(--radius-sm);
@@ -421,7 +421,7 @@ endblock %} {% block content %}
         flex-wrap: wrap;
     }
     .change-old {
-        color: #ef4444;
+        color: var(--color-danger);
         background: rgba(239, 68, 68, 0.1);
         padding: 0.25rem 0.5rem;
         border-radius: var(--radius-sm);
@@ -431,7 +431,7 @@ endblock %} {% block content %}
         color: var(--text-muted);
     }
     .change-new {
-        color: #10b981;
+        color: var(--color-success);
         background: rgba(16, 185, 129, 0.1);
         padding: 0.25rem 0.5rem;
         border-radius: var(--radius-sm);

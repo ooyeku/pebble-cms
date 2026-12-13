@@ -15,6 +15,7 @@ fn make_context(state: &AppState, user: &Option<User>) -> Context {
     let mut ctx = Context::new();
     ctx.insert("site", &config.site);
     ctx.insert("theme", &config.theme);
+    ctx.insert("theme_name", config.theme.resolved_name());
     ctx.insert("user", user);
     ctx.insert("production_mode", &state.production_mode);
     if config.theme.custom.has_customizations() {
@@ -328,23 +329,32 @@ pub async fn serve_media(
         .into_response())
 }
 
-pub async fn serve_js(
-    State(state): State<Arc<AppState>>,
-    Path(filename): Path<String>,
-) -> AppResult<Response> {
-    match state.static_assets.get(&filename) {
-        Some(content) => Ok((
+pub async fn serve_css(state: State<Arc<AppState>>, Path(filename): Path<String>) -> Response {
+    serve_asset(&state, &format!("css/{filename}"))
+}
+
+pub async fn serve_js(state: State<Arc<AppState>>, Path(filename): Path<String>) -> Response {
+    serve_asset(&state, &format!("js/{filename}"))
+}
+
+pub async fn serve_font(state: State<Arc<AppState>>, Path(filename): Path<String>) -> Response {
+    serve_asset(&state, &format!("fonts/{filename}"))
+}
+
+/// Embedded assets are linked with a content hash in the query string, so
+/// they can be cached for a year. Fonts are linked from CSS without one and
+/// must be renamed if their contents ever change.
+fn serve_asset(state: &AppState, path: &str) -> Response {
+    match state.assets.get(path) {
+        Some(asset) => (
             [
-                (
-                    header::CONTENT_TYPE,
-                    "application/javascript; charset=utf-8",
-                ),
-                (header::CACHE_CONTROL, "public, max-age=31536000"),
+                (header::CONTENT_TYPE, asset.content_type),
+                (header::CACHE_CONTROL, "public, max-age=31536000, immutable"),
             ],
-            *content,
+            asset.body.clone(),
         )
-            .into_response()),
-        None => Ok(StatusCode::NOT_FOUND.into_response()),
+            .into_response(),
+        None => StatusCode::NOT_FOUND.into_response(),
     }
 }
 

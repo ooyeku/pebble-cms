@@ -1,5 +1,6 @@
 use crate::services::analytics::Analytics;
 use crate::services::markdown::MarkdownRenderer;
+use crate::web::assets::{AssetUrl, Assets};
 use crate::web::security::{CsrfManager, RateLimiter};
 use crate::{Config, Database};
 use anyhow::Result;
@@ -23,7 +24,7 @@ pub struct AppState {
     /// 30 write operations per 60 seconds, 5-minute lockout.
     pub write_rate_limiter: Arc<RateLimiter>,
     pub analytics: Option<Arc<Analytics>>,
-    pub static_assets: HashMap<String, &'static str>,
+    pub assets: Arc<Assets>,
 }
 
 impl AppState {
@@ -40,16 +41,18 @@ impl AppState {
         templates.register_filter("str_slice", str_slice_filter);
         templates.register_filter("strip_md", strip_markdown_filter);
         templates.register_filter("filesizeformat", filesizeformat_filter);
+        let assets = Arc::new(Assets::new());
+        templates.register_function("asset", AssetUrl(assets.clone()));
         templates.add_raw_templates(vec![
-            (
-                "css/bundle.css",
-                include_str!("../../templates/css/bundle.css"),
-            ),
-            (
-                "css/bundle-admin.css",
-                include_str!("../../templates/css/bundle-admin.css"),
-            ),
             ("base.html", include_str!("../../templates/base.html")),
+            (
+                "public/_pagination.html",
+                include_str!("../../templates/public/_pagination.html"),
+            ),
+            (
+                "public/_archive.html",
+                include_str!("../../templates/public/_archive.html"),
+            ),
             (
                 "admin/base.html",
                 include_str!("../../templates/admin/base.html"),
@@ -214,20 +217,6 @@ impl AppState {
 
         let media_dir = PathBuf::from(&config.media.upload_dir);
 
-        let mut static_assets = HashMap::new();
-        static_assets.insert(
-            "theme.js".to_string(),
-            include_str!("../../templates/js/theme.js"),
-        );
-        static_assets.insert(
-            "admin.js".to_string(),
-            include_str!("../../templates/js/admin.js"),
-        );
-        static_assets.insert(
-            "htmx.min.js".to_string(),
-            include_str!("../../templates/js/htmx.min.js"),
-        );
-
         Ok(Self {
             config: RwLock::new(config),
             config_path,
@@ -249,7 +238,7 @@ impl AppState {
                 std::time::Duration::from_secs(300),
             )),
             analytics: None,
-            static_assets,
+            assets,
         })
     }
 

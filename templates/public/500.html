@@ -1,9 +1,11 @@
-{% extends "base.html" %} {% block title %}Error - {{ site.title }}{%
-endblock %} {% block content %}
+{% extends "base.html" %}
+
+{% block title %}Something went wrong - {{ site.title }}{% endblock %}
+
+{% block content %}
 <div class="error-page">
-    <h1>500</h1>
-    <h2>Something went wrong</h2>
-    <p>An unexpected error occurred. Please try again or go back to the previous page.</p>
-    <a href="/">Return home</a>
+    <h1>Something broke</h1>
+    <p>The server ran into an error while building this page. Reload to try again; if it keeps happening, the site owner can find details in the server log.</p>
+    <a href="/">Go to the home page</a>
 </div>
 {% endblock %}

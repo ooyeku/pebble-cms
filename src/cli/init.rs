@@ -33,7 +33,7 @@ upload_dir = "./data/media"
 max_upload_size = "10MB"
 
 [theme]
-name = "default"
+name = "pebble"
 
 [auth]
 session_lifetime = "7d"

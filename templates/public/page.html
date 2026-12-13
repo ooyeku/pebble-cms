@@ -14,10 +14,8 @@
 {% endblock %}
 
 {% block content %}
-<article>
-    <header class="post-header">
-        <h1>{{ content.title }}</h1>
-    </header>
+<article class="page-body">
+    <h1 class="article-title">{{ content.title }}</h1>
 
     {% if content.metadata.use_custom_code == "only" %}
         {% if content.metadata.custom_html %}

@@ -1,0 +1,19 @@
+{# Compact list of posts grouped by year. Expects `posts`. #}
+{% set_global archive_year = "" %}
+{% for post in posts %}
+{% set year = post.published_at | default(value="") | format_date(format="%Y") %}
+{% if year != archive_year %}
+{% if not loop.first %}</div></div>{% endif %}
+<div class="year-group">
+    <h2 class="year-label">{{ year }}</h2>
+    <div class="year-posts year-posts--compact">
+{% set_global archive_year = year %}
+{% endif %}
+        <article class="entry entry--compact">
+            {% if post.published_at %}<time class="entry-date" datetime="{{ post.published_at }}">{{ post.published_at | format_date(format="%b %d") }}</time>{% else %}<span class="entry-date"></span>{% endif %}
+            <div class="entry-body">
+                <h3 class="entry-title"><a href="/posts/{{ post.slug }}">{{ post.title }}</a></h3>
+            </div>
+        </article>
+{% if loop.last %}</div></div>{% endif %}
+{% endfor %}

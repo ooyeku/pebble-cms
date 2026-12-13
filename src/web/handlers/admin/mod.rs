@@ -57,6 +57,7 @@ fn make_admin_context(state: &AppState, user: &User) -> Context {
     ctx.insert("site", &config.site);
     ctx.insert("user", user);
     ctx.insert("theme", &config.theme);
+    ctx.insert("theme_name", config.theme.resolved_name());
     ctx.insert("version", env!("CARGO_PKG_VERSION"));
     if config.theme.custom.has_customizations() {
         ctx.insert("theme_custom_css", &config.theme.custom.to_css_variables());

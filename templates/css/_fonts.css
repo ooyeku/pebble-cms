@@ -1,0 +1,27 @@
+/* Recursive and Literata are bundled with Pebble (SIL Open Font License,
+   see templates/fonts). They are subset to Latin and trimmed to the axes
+   the themes use, about 140 KB in all, and cached for a year. */
+
+@font-face {
+    font-family: "Recursive";
+    src: url("/fonts/recursive.woff2") format("woff2");
+    font-weight: 400 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Literata";
+    src: url("/fonts/literata.woff2") format("woff2");
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Literata";
+    src: url("/fonts/literata-italic.woff2") format("woff2");
+    font-weight: 400 600;
+    font-style: italic;
+    font-display: swap;
+}

@@ -1,8 +1,11 @@
-{% extends "base.html" %} {% block title %}Not Found - {{ site.title }}{%
-endblock %} {% block content %}
+{% extends "base.html" %}
+
+{% block title %}Page not found - {{ site.title }}{% endblock %}
+
+{% block content %}
 <div class="error-page">
-    <h1>404</h1>
-    <p>The page you're looking for doesn't exist.</p>
-    <a href="/">Return home</a>
+    <h1>Not here</h1>
+    <p>There's no page at this address. It may have moved, or the link has a typo.</p>
+    <a href="/">Go to the home page</a> &nbsp; <a href="/search">Search the site</a>
 </div>
 {% endblock %}

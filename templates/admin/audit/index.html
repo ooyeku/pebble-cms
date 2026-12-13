@@ -165,7 +165,7 @@
 .summary-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; text-align: center; }
 .summary-value { font-size: 2rem; font-weight: 700; line-height: 1.2; color: var(--text); }
 .summary-value.accent { color: var(--color-primary); }
-.summary-value.error { color: #ef4444; }
+.summary-value.error { color: var(--color-danger); }
 .summary-label { font-size: 0.875rem; color: var(--text-muted); margin-top: 0.25rem; }
 
 .audit-filters { padding: 1rem 1.25rem; }
@@ -197,18 +197,18 @@
 .time-value { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); }
 .user-badge { display: inline-block; padding: 0.125rem 0.5rem; background: var(--bg-secondary); border-radius: var(--radius-sm); font-weight: 500; font-size: 0.8rem; }
 .action-badge { display: inline-block; padding: 0.125rem 0.5rem; border-radius: var(--radius-sm); font-weight: 500; font-size: 0.75rem; text-transform: capitalize; background: var(--bg-secondary); }
-.action-badge.action-create, .action-badge.action-user_create, .action-badge.action-tag_create, .action-badge.action-upload { background: rgba(16, 185, 129, 0.15); color: #10b981; }
-.action-badge.action-update, .action-badge.action-user_update, .action-badge.action-settings_update { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
-.action-badge.action-delete, .action-badge.action-user_delete, .action-badge.action-tag_delete, .action-badge.action-media_delete { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
-.action-badge.action-publish { background: rgba(16, 185, 129, 0.15); color: #10b981; }
-.action-badge.action-login { background: rgba(139, 92, 246, 0.15); color: #8b5cf6; }
-.action-badge.action-login_failed { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
-.action-badge.action-logout { background: rgba(107, 114, 128, 0.15); color: #6b7280; }
+.action-badge.action-create, .action-badge.action-user_create, .action-badge.action-tag_create, .action-badge.action-upload { background: rgba(16, 185, 129, 0.15); color: var(--color-success); }
+.action-badge.action-update, .action-badge.action-user_update, .action-badge.action-settings_update { background: rgba(59, 130, 246, 0.15); color: var(--color-primary); }
+.action-badge.action-delete, .action-badge.action-user_delete, .action-badge.action-tag_delete, .action-badge.action-media_delete { background: rgba(239, 68, 68, 0.15); color: var(--color-danger); }
+.action-badge.action-publish { background: rgba(16, 185, 129, 0.15); color: var(--color-success); }
+.action-badge.action-login { background: rgba(139, 92, 246, 0.15); color: var(--color-primary); }
+.action-badge.action-login_failed { background: rgba(239, 68, 68, 0.15); color: var(--color-danger); }
+.action-badge.action-logout { background: rgba(107, 114, 128, 0.15); color: var(--text-muted); }
 .category-badge { display: inline-block; padding: 0.125rem 0.5rem; background: var(--bg-secondary); border-radius: var(--radius-sm); font-size: 0.75rem; color: var(--text-muted); }
 .entity-type { font-weight: 500; }
 .entity-title { color: var(--text-muted); }
-.status-success { color: #10b981; font-weight: bold; }
-.status-failure { color: #ef4444; font-weight: bold; cursor: help; }
+.status-success { color: var(--color-success); font-weight: bold; }
+.status-failure { color: var(--color-danger); font-weight: bold; cursor: help; }
 .text-muted { color: var(--text-muted); }
 
 .pagination { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.25rem; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 0.75rem; }
@@ -222,9 +222,9 @@
 .empty-state p { margin: 0; font-size: 0.875rem; }
 
 .recent-failures { padding: 1.25rem; }
-.recent-failures h3 { margin: 0 0 1rem; font-size: 1rem; color: #ef4444; }
+.recent-failures h3 { margin: 0 0 1rem; font-size: 1rem; color: var(--color-danger); }
 .failures-list { display: flex; flex-direction: column; gap: 0.75rem; }
-.failure-item { padding: 0.75rem; background: rgba(239, 68, 68, 0.05); border-radius: var(--radius-sm); border-left: 3px solid #ef4444; }
+.failure-item { padding: 0.75rem; background: rgba(239, 68, 68, 0.05); border-radius: var(--radius-sm); border-left: 3px solid var(--color-danger); }
 .failure-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem; }
 .failure-action { font-weight: 500; font-size: 0.875rem; }
 .failure-time { font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono); }

@@ -1,20 +1,446 @@
 .admin-body {
-    background: var(--bg-secondary);
+    background: var(--bg);
 }
 
-.skip-link {
-    position: absolute;
-    top: -40px;
-    left: 0;
-    background: var(--color-primary);
-    color: white;
-    padding: 8px 16px;
-    z-index: 100;
-    transition: top 0.2s;
-    text-decoration: none;
-    font-weight: 500;
+/* ---------------------------------------------------------------------------
+   Writing screen
+   ------------------------------------------------------------------------- */
+
+.editor {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 
-.skip-link:focus {
+.editor-bar {
+    position: sticky;
     top: 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 0.75rem var(--space-6);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+}
+
+.editor-crumbs {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+    min-width: 0;
+}
+
+.editor-crumbs a {
+    color: var(--text-muted);
+}
+
+.editor-crumbs a:hover {
+    color: var(--text);
+}
+
+.editor-crumbs .sep {
+    opacity: 0.5;
+}
+
+.autosave-indicator {
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+}
+
+.editor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.editor-actions .btn[aria-pressed="true"] {
+    background: var(--bg-tertiary);
+    border-color: var(--text);
+}
+
+.editor-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+}
+
+.editor-write {
+    flex: 1;
+    min-width: 0;
+    padding: var(--space-12) var(--space-8) var(--space-8);
+}
+
+.editor-column {
+    max-width: var(--measure);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-height: 100%;
+}
+
+.editor-title {
+    --casl: 1;
+    width: 100%;
+    border: none;
+    background: none;
+    resize: none;
+    overflow: hidden;
+    padding: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 2.875rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: var(--letter-spacing-tight);
+    color: var(--text);
+    field-sizing: content;
+}
+
+.editor-title::placeholder {
+    color: var(--text-muted);
+    opacity: 0.55;
+}
+
+.editor-title:focus,
+.editor-text:focus {
+    outline: none;
+}
+
+.editor-toolbar {
+    position: sticky;
+    top: 3.6rem;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 4px;
+    width: fit-content;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+}
+
+.editor-toolbar button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.1rem;
+    height: 2.1rem;
+    padding: 0 0.45rem;
+    border-radius: var(--radius);
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: 650;
+}
+
+.editor-toolbar button:hover {
+    background: var(--bg-raised);
+    color: var(--text);
+}
+
+.editor-toolbar .sep {
+    width: 1px;
+    margin: 6px 3px;
+    background: var(--border-dark);
+}
+
+.editor-text {
+    width: 100%;
+    flex: 1;
+    min-height: 60vh;
+    border: none;
+    background: none;
+    resize: none;
+    padding: 0;
+    font-family: var(--font-body);
+    font-size: 1.1875rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
+    field-sizing: content;
+}
+
+.editor-text.drag-over {
+    background: var(--color-primary-light);
+    border-radius: var(--radius-lg);
+}
+
+.editor-preview {
+    flex: 1;
+    min-height: 60vh;
+}
+
+.editor[data-mode="preview"] .editor-text,
+.editor[data-mode="preview"] .editor-toolbar,
+.editor:not([data-mode="preview"]) .editor-preview {
+    display: none;
+}
+
+.editor-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-top: var(--space-6);
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+}
+
+.editor-settings {
+    width: 20rem;
+    flex-shrink: 0;
+    padding: var(--space-6);
+    background: var(--bg-secondary);
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+}
+
+.editor-settings h2 {
+    font-size: var(--font-size-xl);
+    margin-bottom: var(--space-5);
+}
+
+.editor-settings .form-group {
+    margin-bottom: var(--space-4);
+}
+
+.editor-settings details {
+    border-top: 1px solid var(--border);
+    padding: var(--space-3) 0;
+}
+
+.editor-settings summary {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.editor-settings details[open] summary {
+    margin-bottom: var(--space-3);
+}
+
+.editor-settings .form-hint {
+    margin-top: -0.15rem;
+}
+
+.editor[data-settings="closed"] .editor-settings {
+    display: none;
+}
+
+@media (max-width: 1100px) {
+    .editor-body {
+        flex-direction: column;
+    }
+
+    .editor-settings {
+        width: auto;
+        border-left: none;
+        border-top: 1px solid var(--border);
+    }
+}
+
+@media (max-width: 640px) {
+    .editor-write {
+        padding: var(--space-6) var(--space-5);
+    }
+
+    .editor-bar {
+        padding: 0.6rem var(--space-4);
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Desk (dashboard)
+   ------------------------------------------------------------------------- */
+
+.desk-intro {
+    margin-bottom: var(--space-12);
+}
+
+.desk-intro h1 {
+    font-size: var(--font-size-4xl);
+    line-height: 1;
+}
+
+.desk-intro p {
+    margin-top: var(--space-3);
+    max-width: 44rem;
+    font-family: var(--font-body);
+    font-size: 1.3125rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.desk-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: var(--space-12);
+}
+
+.desk-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-4);
+    padding-bottom: var(--space-2);
+    border-bottom: 2px solid var(--rule);
+}
+
+.desk-section-head h2 {
+    font-size: var(--font-size-xl);
+}
+
+.desk-section-head span,
+.desk-section-head a {
+    font-size: var(--font-size-sm);
+}
+
+.desk-section-head span {
+    color: var(--text-muted);
+}
+
+.desk-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--space-4);
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+}
+
+.desk-row:hover {
+    color: var(--text);
+}
+
+.desk-row:hover .desk-title {
+    background: linear-gradient(transparent 62%, var(--highlight) 62%);
+}
+
+.desk-title {
+    --casl: 1;
+    font-size: 1.1875rem;
+    font-weight: 650;
+    line-height: 1.3;
+}
+
+.desk-meta {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+}
+
+.desk-empty {
+    padding: var(--space-6) 0;
+    font-family: var(--font-body);
+    color: var(--text-muted);
+}
+
+.desk-health {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-8);
+    margin-top: var(--space-12);
+    padding: var(--space-5) var(--space-6);
+    background: var(--bg-secondary);
+    border-radius: var(--radius-xl);
+    font-size: 0.9375rem;
+}
+
+.desk-health strong {
+    font-weight: 650;
+}
+
+.desk-health a {
+    margin-left: auto;
+}
+
+/* ---------------------------------------------------------------------------
+   Sign in and first-run setup
+   ------------------------------------------------------------------------- */
+
+.auth-page {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: var(--space-8) var(--space-5);
+    background: var(--bg);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 24rem;
+}
+
+.auth-card .auth-mark {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-10);
+    color: var(--text);
+}
+
+.auth-card .auth-mark span {
+    --casl: 1;
+    font-size: 1.375rem;
+    font-weight: 750;
+}
+
+.auth-card h1 {
+    font-size: var(--font-size-3xl);
+    margin-bottom: var(--space-2);
+}
+
+.auth-card .auth-lede {
+    font-family: var(--font-body);
+    font-size: var(--font-size-lg);
+    color: var(--text-secondary);
+    margin-bottom: var(--space-8);
+}
+
+.auth-card .btn {
+    width: 100%;
+    margin-top: var(--space-2);
+}
+
+/* ---------------------------------------------------------------------------
+   Plain tables in admin screens. :where() keeps these easy to override.
+   ------------------------------------------------------------------------- */
+
+:where(.admin-main) table {
+    width: 100%;
+    font-size: 0.9375rem;
+}
+
+:where(.admin-main) th,
+:where(.admin-main) td {
+    padding: 0.75rem 1rem 0.75rem 0;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+}
+
+:where(.admin-main) th {
+    font-size: var(--font-size-sm);
+    font-weight: 650;
+    border-bottom: 2px solid var(--rule);
+    white-space: nowrap;
+}
+
+:where(.admin-main) td a:not(.btn) {
+    color: var(--text);
+    font-weight: 600;
+}
+
+:where(.admin-main) td a:not(.btn):hover {
+    background: linear-gradient(transparent 62%, var(--highlight) 62%);
+}
+
+:where(.admin-main) td:has(> input[type="checkbox"]),
+:where(.admin-main) th:has(> input[type="checkbox"]) {
+    width: 2rem;
 }

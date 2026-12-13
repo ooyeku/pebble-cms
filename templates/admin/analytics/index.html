@@ -529,7 +529,7 @@ block content %}
         background: var(--bg);
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        border-left: 4px solid #10b981;
+        border-left: 4px solid var(--color-success);
     }
 
     .analytics-summary {
@@ -566,10 +566,10 @@ block content %}
         color: var(--color-primary);
     }
     .summary-value.accent {
-        color: #0ea5e9;
+        color: var(--color-primary);
     }
     .summary-value.error {
-        color: #ef4444;
+        color: var(--color-danger);
     }
     .summary-unit {
         font-size: 1rem;
@@ -586,10 +586,10 @@ block content %}
         margin-top: 0.25rem;
     }
     .summary-change.positive {
-        color: #10b981;
+        color: var(--color-success);
     }
     .summary-change.negative {
-        color: #ef4444;
+        color: var(--color-danger);
     }
 
     .analytics-chart {
@@ -624,7 +624,7 @@ block content %}
         width: 10px;
         height: 10px;
         border-radius: 2px;
-        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+        background: var(--color-primary);
     }
     .chart-total {
         font-weight: 600;
@@ -689,7 +689,7 @@ block content %}
         width: 70%;
         max-width: 32px;
         min-height: 3px;
-        background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
+        background: var(--color-primary);
         border-radius: 4px 4px 0 0;
         transition: all 0.2s ease;
         position: relative;
@@ -712,7 +712,7 @@ block content %}
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     }
     .bar-wrapper:hover .bar {
-        background: linear-gradient(180deg, #93c5fd 0%, #60a5fa 100%);
+        background: var(--color-primary);
         box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
         transform: scaleX(1.1);
     }
@@ -912,7 +912,7 @@ block content %}
     .realtime-dot {
         width: 10px;
         height: 10px;
-        background: #10b981;
+        background: var(--color-success);
         border-radius: 50%;
         animation: pulse 2s ease-in-out infinite;
         flex-shrink: 0;

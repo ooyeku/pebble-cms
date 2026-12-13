@@ -12,10 +12,14 @@ html {
     -webkit-text-size-adjust: 100%;
 }
 
+* {
+    font-variation-settings: "CASL" var(--casl), "MONO" var(--mono);
+}
+
 body {
-    font-family: var(--font-sans);
+    font-family: var(--font-ui);
     font-size: var(--font-size-base);
-    line-height: var(--line-height-relaxed);
+    line-height: var(--line-height-normal);
     color: var(--text);
     background: var(--bg);
     -webkit-font-smoothing: antialiased;
@@ -77,8 +81,9 @@ table {
 }
 
 :focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 3px solid var(--highlight);
     outline-offset: 2px;
+    border-radius: 2px;
 }
 
 :focus:not(:focus-visible) {
@@ -86,6 +91,10 @@ table {
 }
 
 ::selection {
-    background: var(--color-primary-light);
-    color: var(--text);
+    background: var(--highlight);
+    color: #1b2125;
+}
+
+[hidden] {
+    display: none !important;
 }
