@@ -8,7 +8,19 @@ All notable changes to Pebble are documented here. The format follows
 
 ### Changed
 
+- Upgraded to axum 0.8 and axum-extra 0.10. There is no change in behavior.
+- Dynamic responses use gzip level 4 instead of 6, which roughly halves compression CPU for slightly larger responses.
+- The README comparison now covers WriteFreely, Ghost, Bludit and Hugo/Zola.
+- `docs/performance.md` now has measured numbers instead of placeholders.
 - The usage and deployment guides now cover the install script, verified manual downloads, and `cargo install pebble-cms`, and the deployment guide's upgrade steps start with a backup.
+
+### Fixed
+
+- Post pages no longer get slower as analytics history grows. The per-view session check scanned every earlier event for the post. Migration 012 adds an index for it.
+
+### Removed
+
+- The unverified WCAG 2.1 AA claim in the crate description.
 
 ## [1.3.0] - 2026-11-28
 
