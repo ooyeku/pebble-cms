@@ -361,15 +361,19 @@ impl Analytics {
         let conn = self.db.get()?;
         let now = chrono::Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string();
 
-        // Check if this is a new session for this content
+        // A view starts a new session unless this session already viewed the
+        // same content in the last 30 minutes. The event for this view was
+        // just inserted, so one match is expected; stop looking after two.
         let is_new_session: bool = conn
             .query_row(
                 r#"
-                SELECT COUNT(*) = 0
-                FROM analytics_events
-                WHERE content_id = ?1 AND session_hash = ?2
-                  AND timestamp >= datetime('now', '-30 minutes')
-                  AND id != (SELECT MAX(id) FROM analytics_events WHERE content_id = ?1 AND session_hash = ?2)
+                SELECT COUNT(*) <= 1 FROM (
+                    SELECT 1
+                    FROM analytics_events
+                    WHERE content_id = ?1 AND session_hash = ?2
+                      AND timestamp >= datetime('now', '-30 minutes')
+                    LIMIT 2
+                )
                 "#,
                 rusqlite::params![content_id, session_hash],
                 |row| row.get::<_, bool>(0),
@@ -1694,6 +1698,63 @@ pub async fn run_aggregation_job(analytics: Arc<Analytics>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn view(content_id: i64, session: &str) -> AnalyticsEvent {
+        AnalyticsEvent {
+            path: format!("/posts/{content_id}"),
+            referrer_domain: None,
+            country_code: None,
+            device_type: DeviceType::Desktop,
+            browser_family: "Firefox".to_string(),
+            session_hash: session.to_string(),
+            response_time_ms: Some(1),
+            status_code: 200,
+            content_id: Some(content_id),
+            content_type: Some("post".to_string()),
+        }
+    }
+
+    #[test]
+    fn repeat_views_in_one_session_count_once() {
+        let db = Database::open_memory("analytics_unique_sessions").unwrap();
+        db.migrate().unwrap();
+        let content_id: i64 = {
+            let conn = db.get().unwrap();
+            conn.execute(
+                "INSERT INTO content (slug, title, content_type, status) VALUES ('p', 'P', 'post', 'published')",
+                [],
+            )
+            .unwrap();
+            conn.last_insert_rowid()
+        };
+
+        let analytics = Analytics::new(db.clone());
+        for session in ["a", "a", "a", "b"] {
+            analytics.record_event(&view(content_id, session)).unwrap();
+        }
+
+        let conn = db.get().unwrap();
+        let (views, sessions): (i64, i64) = conn
+            .query_row(
+                "SELECT total_pageviews, unique_sessions FROM analytics_content WHERE content_id = ?1",
+                [content_id],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(views, 4);
+        assert_eq!(sessions, 2);
+
+        let plan: String = conn
+            .query_row(
+                "EXPLAIN QUERY PLAN SELECT 1 FROM analytics_events
+                 WHERE content_id = 1 AND session_hash = 'a'
+                   AND timestamp >= datetime('now', '-30 minutes')",
+                [],
+                |row| row.get(3),
+            )
+            .unwrap();
+        assert!(plan.contains("idx_events_content_session"), "{plan}");
+    }
 
     #[test]
     fn test_analytics_config_should_track() {
