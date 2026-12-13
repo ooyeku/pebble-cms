@@ -6,6 +6,7 @@ use crate::web::state::AppState;
 use axum::extract::{ConnectInfo, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{Html, IntoResponse, Redirect, Response};
+use axum::Extension;
 use axum::Form;
 use axum_extra::extract::cookie::{Cookie, CookieJar, SameSite};
 use serde::Deserialize;
@@ -53,12 +54,15 @@ pub struct LoginForm {
 
 pub async fn login(
     State(state): State<Arc<AppState>>,
-    connect_info: Option<ConnectInfo<SocketAddr>>,
+    connect_info: Option<Extension<ConnectInfo<SocketAddr>>>,
     headers: HeaderMap,
     jar: CookieJar,
     Form(form): Form<LoginForm>,
 ) -> AppResult<Response> {
-    let client_ip = get_client_ip(&headers, connect_info.map(|c| c.0));
+    let client_ip = get_client_ip(
+        &headers,
+        connect_info.map(|Extension(ConnectInfo(addr))| addr),
+    );
     // Rate-limit per (IP, username). Using the real socket IP keeps the limiter
     // spoof-resistant, and including the username prevents a single shared proxy
     // IP from locking out every account at once (global-lockout DoS).
@@ -180,10 +184,13 @@ pub async fn login(
 pub async fn logout(
     State(state): State<Arc<AppState>>,
     headers: HeaderMap,
-    connect_info: Option<ConnectInfo<SocketAddr>>,
+    connect_info: Option<Extension<ConnectInfo<SocketAddr>>>,
     jar: CookieJar,
 ) -> AppResult<Response> {
-    let client_ip = get_client_ip(&headers, connect_info.map(|c| c.0));
+    let client_ip = get_client_ip(
+        &headers,
+        connect_info.map(|Extension(ConnectInfo(addr))| addr),
+    );
     let user_agent = headers
         .get(axum::http::header::USER_AGENT)
         .and_then(|v| v.to_str().ok())

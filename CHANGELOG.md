@@ -18,13 +18,26 @@ All notable changes to Pebble are documented here. The format follows
 - CSS is no longer inlined into every page. Each theme has its own stylesheet at `/css/site-<theme>.css`, linked with a content hash and cached for a year, so a typical page drops from about 140 KB to under 10 KB. Scripts are versioned the same way.
 - The built-in themes are now `pebble` (default), `basalt`, `chalk` and `folio`. The fifteen older theme names still work and map to the closest new theme.
 - The post and page editors are a single writing column with a settings drawer, live preview toggle, word count and title that grows as you type.
+- Upgraded to axum 0.8 and axum-extra 0.10. There is no change in behavior.
+- Dynamic responses use gzip level 4 instead of 6, which roughly halves compression CPU for slightly larger responses.
+- The README comparison now covers WriteFreely, Ghost, Bludit and Hugo/Zola.
+- `docs/performance.md` now has measured numbers instead of placeholders.
 - The usage and deployment guides now cover the install script, verified manual downloads, and `cargo install pebble-cms`, and the deployment guide's upgrade steps start with a backup.
 
 ### Fixed
 
+- Post pages no longer get slower as analytics history grows. The per-view session check scanned every earlier event for the post. Migration 012 adds an index for it.
 - The editor's Markdown toolbar rendered as plain text instead of buttons.
 - Editing a post cleared its tags because the tag field was not prefilled.
 - Ctrl+S in the admin could submit the sign-out form instead of the editor.
+
+### Removed
+
+- The unverified WCAG 2.1 AA claim in the crate description.
+
+### Security
+
+- Updated `serde_json` to 1.0.157 for RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659.
 
 ## [1.3.0] - 2026-11-28
 
