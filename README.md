@@ -366,17 +366,24 @@ pebble (single binary)
 
 ## Comparison
 
-| | Pebble | WordPress | Ghost | Hugo |
-|---|---|---|---|---|
-| Dependencies | None | PHP, MySQL/MariaDB | Node.js, MySQL | None |
-| Deployment | Single binary | LAMP stack | Node app | Build step + static host |
-| Admin panel | Built-in | Built-in | Built-in | None |
-| Dynamic + Static | Both | Dynamic only | Dynamic only | Static only |
-| Database | SQLite (embedded) | MySQL/MariaDB | MySQL | None (files) |
-| Image optimization | Automatic | Plugins | Built-in | External tools |
-| Themes | 15 built-in | Install separately | Install separately | Install separately |
-| Analytics | Built-in | Plugins | Built-in | External service |
-| API | Built-in (token auth) | Built-in (REST) | Built-in (REST) | None |
+How Pebble stacks up against the tools people usually weigh it against. This is a summary as of late 2026; check each project's docs for the details that matter to you.
+
+| | Pebble | WriteFreely | Ghost | Bludit | Hugo / Zola |
+|---|---|---|---|---|---|
+| Runtime | Single binary | Single binary | Node.js | PHP | Single binary |
+| Storage | SQLite (embedded) | SQLite or MySQL | MySQL | Flat files (JSON) | Files in a repo |
+| Web editor | Yes | Yes | Yes | Yes | No |
+| Dynamic site | Yes | Yes | Yes | Yes | No |
+| Static export | Yes | No | No | No | Yes (only mode) |
+| Image resizing | Automatic WebP variants | No | Automatic | Thumbnails | Built in, set up in templates |
+| Newsletters and members | No | No | Yes | No | No |
+| Fediverse (ActivityPub) | No | Yes | Yes | No | No |
+| Content API | Read and write | Yes | Read and write | Yes (bundled plugin) | No |
+| Theme ecosystem | Built-in themes only | Custom CSS | Large | Moderate | Large |
+
+**Pick Pebble** if you want a real editor and the option of a static build, with nothing to run but one binary and one SQLite file.
+
+**Pick something else** if you need paid memberships and newsletters today (Ghost), federation out of the box (WriteFreely), or a large third-party theme catalog and Git-based content (Hugo or Zola). Newsletters and fediverse support are on Pebble's roadmap, but they are not shipped yet.
 
 ---
 
