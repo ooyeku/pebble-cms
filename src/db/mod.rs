@@ -164,6 +164,10 @@ fn run_migrations(conn: &Connection) -> Result<()> {
         (9, include_str!("migrations/009_content_series.sql")),
         (10, include_str!("migrations/010_api_and_webhooks.sql")),
         (11, include_str!("migrations/011_restore_fts_triggers.sql")),
+        (
+            12,
+            include_str!("migrations/012_analytics_session_index.sql"),
+        ),
     ];
 
     for (version, sql) in migrations {
@@ -193,6 +197,7 @@ fn get_rollback_sql(version: i32) -> Result<&'static str> {
         9 => Ok(include_str!("migrations/009_rollback.sql")),
         10 => Ok(include_str!("migrations/010_rollback.sql")),
         11 => Ok(include_str!("migrations/011_rollback.sql")),
+        12 => Ok(include_str!("migrations/012_rollback.sql")),
         _ => anyhow::bail!("No rollback SQL for migration version {}", version),
     }
 }
