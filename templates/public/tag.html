@@ -1,33 +1,20 @@
-{% extends "base.html" %} {% block title %}{{ tag.name }} - {{ site.title }}{%
-endblock %} {% block content %}
-<header class="post-header">
-    <h1>Posts tagged "{{ tag.name }}"</h1>
+{% extends "base.html" %}
+
+{% block title %}{{ tag.name }} - {{ site.title }}{% endblock %}
+
+{% block nav_tags %} aria-current="page"{% endblock %}
+
+{% block content %}
+<header class="listing-head">
+    <h1>#{{ tag.name }}</h1>
+    <p>{{ posts | length }} post{{ posts | length | pluralize }} with this tag. <a href="/tags">All tags</a></p>
 </header>
 
-<section class="post-list">
-    {% for post in posts %}
-    <article class="post-card">
-        <h2>
-            <a href="/posts/{{ post.slug }}">{{ post.title }}</a>
-        </h2>
-        <div class="post-meta">
-            {% if post.published_at %}
-            <time>{{ post.published_at | format_date }}</time>
-            {% endif %} {% if post.author %}
-            <span class="separator">&middot;</span>
-            <span>{{ post.author.username }}</span>
-            {% endif %}
-        </div>
-        {% if post.body_html %}
-        <p class="post-excerpt">{{ post.body_html | striptags | truncate(length=200) }}</p>
-        {% elif post.excerpt %}
-        <p class="post-excerpt">{{ post.excerpt | striptags | truncate(length=200) }}</p>
-        {% endif %}
-    </article>
-    {% else %}
-    <div class="empty-state">
-        <p>No posts with this tag.</p>
-    </div>
-    {% endfor %}
-</section>
+{% if posts | length > 0 %}
+<section aria-label="Posts">{% include "public/_archive.html" %}</section>
+{% else %}
+<div class="empty-state">
+    <p>No posts have this tag yet.</p>
+</div>
+{% endif %}
 {% endblock %}

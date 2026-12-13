@@ -1,143 +1,46 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Setup - Pebble CMS</title>
-    <style>
-        :root {
-            --primary: #2563eb;
-            --bg: #f8fafc;
-            --text: #1e293b;
-            --border: #e2e8f0;
-            --radius: 0.5rem;
-            --danger: #dc2626;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg: #0f172a;
-                --text: #f1f5f9;
-                --border: #334155;
-            }
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .setup-card {
-            background: white;
-            padding: 2rem;
-            border-radius: var(--radius);
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            width: 100%;
-            max-width: 400px;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            .setup-card {
-                background: #1e293b;
-            }
-        }
-
-        h1 {
-            text-align: center;
-            margin-bottom: 0.5rem;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: #64748b;
-            margin-bottom: 1.5rem;
-        }
-
-        .form-group {
-            margin-bottom: 1rem;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-weight: 500;
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 0.75rem;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            font-size: 1rem;
-            background: var(--bg);
-            color: var(--text);
-        }
-
-        .btn {
-            width: 100%;
-            padding: 0.75rem;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: var(--radius);
-            font-size: 1rem;
-            cursor: pointer;
-        }
-
-        .btn:hover {
-            opacity: 0.9;
-        }
-
-        .error {
-            background: #fee2e2;
-            color: var(--danger);
-            padding: 0.75rem;
-            border-radius: var(--radius);
-            margin-bottom: 1rem;
-        }
-    </style>
-</head>
-
-<body>
-    <div class="setup-card">
-        <h1>Pebble CMS</h1>
-        <p class="subtitle">Create your admin account</p>
-        {% if error %}
-        <div class="error">{{ error }}</div>
-        {% endif %}
-        <form method="post" action="/admin/setup">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token | default(value='') }}">
-            <div class="form-group">
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username" required autofocus>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Set up - Pebble</title>
+        <script src="{{ asset(path='js/theme.js') }}"></script>
+        <link rel="stylesheet" href="{{ asset(path='css/admin.css') }}" />
+    </head>
+    <body>
+        <main class="auth-page">
+            <div class="auth-card">
+                <div class="auth-mark">
+                    <svg width="30" height="26" viewBox="0 0 48 42" aria-hidden="true">
+                        <path d="M23 2c12.5-.6 23 6.8 23 18.3C46 32.6 36.4 40 23.6 40 10.7 40 2 33.4 2 22.6 2 11 10.4 2.6 23 2z" fill="currentColor" />
+                    </svg>
+                    <span>Pebble</span>
+                </div>
+                <h1>Welcome</h1>
+                <p class="auth-lede">Create the first account. It will be the site's administrator.</p>
+                {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+                <form method="post" action="/admin/setup">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token | default(value='') }}">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" autocomplete="username" required autofocus>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" autocomplete="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" autocomplete="new-password" required minlength="8" aria-describedby="password-hint">
+                        <span class="form-hint" id="password-hint">At least 8 characters, with an uppercase letter, a lowercase letter and a number.</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="password_confirm">Confirm password</label>
+                        <input type="password" id="password_confirm" name="password_confirm" autocomplete="new-password" required minlength="8">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Create account</button>
+                </form>
             </div>
-            <div class="form-group">
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email" required>
-            </div>
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" required minlength="8">
-            </div>
-            <div class="form-group">
-                <label for="password_confirm">Confirm Password</label>
-                <input type="password" id="password_confirm" name="password_confirm" required minlength="8">
-            </div>
-            <button type="submit" class="btn">Create Account</button>
-        </form>
-    </div>
-</body>
-
+        </main>
+    </body>
 </html>

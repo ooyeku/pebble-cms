@@ -1,56 +1,70 @@
 {% extends "admin/base.html" %}
 
-{% block title %}Dashboard{% endblock %}
+{% block title %}Desk{% endblock %}
 
 {% block content %}
-<div class="header">
-    <h2>Dashboard</h2>
+<header class="desk-intro">
+    <h1>Desk</h1>
+    <p>
+        {% if post_count == 0 %}
+        Nothing written yet. Your drafts, scheduled posts and recent posts will collect here.
+        {% else %}
+        {% if draft_count == 0 %}No drafts in progress{% else %}You have {{ draft_count }} draft{{ draft_count | pluralize }} in progress{% endif %}{% if scheduled_count > 0 %} and {{ scheduled_count }} post{{ scheduled_count | pluralize }} scheduled{% endif %}.
+        {{ published_post_count }} post{{ published_post_count | pluralize }} {% if published_post_count == 1 %}is{% else %}are{% endif %} live{% if page_count > 0 %}, along with {{ page_count }} page{{ page_count | pluralize }}{% endif %}.
+        {% endif %}
+    </p>
+</header>
+
+<div class="desk-grid">
+    <section aria-labelledby="desk-drafts">
+        <div class="desk-section-head">
+            <h2 id="desk-drafts">Keep writing</h2>
+            <a href="/admin/posts">All posts</a>
+        </div>
+        {% for post in scheduled %}
+        <a href="/admin/posts/{{ post.id }}/edit" class="desk-row">
+            <span>
+                <span class="desk-title">{{ post.title }}</span>
+                <span class="desk-meta">{% if post.scheduled_at %}Goes live {{ post.scheduled_at | format_date(format="%A %-d %B, %H:%M") }}{% endif %}</span>
+            </span>
+            <span class="status status-scheduled">Scheduled</span>
+        </a>
+        {% endfor %}
+        {% for post in drafts %}
+        <a href="/admin/posts/{{ post.id }}/edit" class="desk-row">
+            <span>
+                <span class="desk-title">{{ post.title }}</span>
+                <span class="desk-meta">Started {{ post.created_at | format_date(format="%-d %B") }}</span>
+            </span>
+            <span class="status status-draft">Draft</span>
+        </a>
+        {% endfor %}
+        {% if drafts | length == 0 and scheduled | length == 0 %}
+        <p class="desk-empty">No drafts in progress. <a href="/admin/posts/new">Start a new post</a>.</p>
+        {% endif %}
+    </section>
+
+    <section aria-labelledby="desk-published">
+        <div class="desk-section-head">
+            <h2 id="desk-published">Published lately</h2>
+            <a href="/" target="_blank" rel="noopener">View site</a>
+        </div>
+        {% for post in published %}
+        <a href="/admin/posts/{{ post.id }}/edit" class="desk-row">
+            <span class="desk-title">{{ post.title }}</span>
+            <span class="desk-meta">{% if post.published_at %}{{ post.published_at | format_date(format="%-d %b") }}{% endif %}</span>
+        </a>
+        {% endfor %}
+        {% if published | length == 0 %}
+        <p class="desk-empty">Nothing published yet.</p>
+        {% endif %}
+    </section>
 </div>
 
-<div class="stats">
-    <div class="stat">
-        <div class="stat-value">{{ post_count }}</div>
-        <div class="stat-label">Posts</div>
-    </div>
-    <div class="stat">
-        <div class="stat-value">{{ page_count }}</div>
-        <div class="stat-label">Pages</div>
-    </div>
-    <div class="stat">
-        <div class="stat-value">{{ published_count }}</div>
-        <div class="stat-label">Published</div>
-    </div>
-</div>
-
-<div class="card">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h3>Recent Posts</h3>
-        <a href="/admin/posts/new" class="btn btn-primary btn-sm">New Post</a>
-    </div>
-
-    {% if recent_posts | length > 0 %}
-    <table>
-        <thead>
-            <tr>
-                <th>Title</th>
-                <th>Status</th>
-                <th>Created</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for post in recent_posts %}
-            <tr>
-                <td><a href="/admin/posts/{{ post.id }}/edit">{{ post.title }}</a></td>
-                <td>
-                    <span class="status status-{{ post.status }}">{{ post.status }}</span>
-                </td>
-                <td>{{ post.created_at }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <p style="color: var(--text-muted);">No posts yet. <a href="/admin/posts/new">Create your first post</a></p>
-    {% endif %}
-</div>
+<section class="desk-health" aria-label="Site details">
+    <strong>Site</strong>
+    {% if database_bytes %}<span>Database {{ database_bytes | filesizeformat }}</span>{% endif %}
+    <span>{{ post_count }} post{{ post_count | pluralize }}, {{ page_count }} page{{ page_count | pluralize }}{% if snippet_count > 0 %}, {{ snippet_count }} snippet{{ snippet_count | pluralize }}{% endif %}</span>
+    <a href="/admin/database">Database details</a>
+</section>
 {% endblock %}

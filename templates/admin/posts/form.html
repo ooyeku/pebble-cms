@@ -1,146 +1,108 @@
 {% extends "admin/base.html" %}
 
-{% block title %}{% if is_new %}New Post{% else %}Edit Post{% endif %}{% endblock %}
+{% block title %}{% if is_new %}New post{% else %}{{ content.title }}{% endif %}{% endblock %}
+
+{% block main_class %} is-editor{% endblock %}
 
 {% block content %}
-<div class="header">
-    <h2>{% if is_new %}New Post{% else %}Edit Post{% endif %}</h2>
-</div>
+{% set status = "draft" %}
+{% if content %}{% set status = content.status %}{% endif %}
+<form class="editor" id="editor" method="post" action="{% if is_new %}/admin/posts{% else %}/admin/posts/{{ content.id }}{% endif %}">
+    <div class="editor-bar">
+        <div class="editor-crumbs">
+            <a href="/admin/posts">Posts</a>
+            <span class="sep" aria-hidden="true">/</span>
+            <span class="status status-{{ status }}">{{ status | capitalize }}</span>
+            <span class="autosave-indicator" id="autosave-indicator" aria-live="polite"></span>
+        </div>
+        <div class="editor-actions">
+            <button type="button" class="btn btn-sm" data-editor-toggle="preview" aria-pressed="false">Preview</button>
+            <button type="button" class="btn btn-sm" data-editor-toggle="settings" aria-pressed="true" aria-controls="editor-settings">Post settings</button>
+            {% if status == "published" %}
+            <button type="submit" class="btn btn-sm btn-primary">Update</button>
+            {% else %}
+            <button type="submit" class="btn btn-sm">Save draft</button>
+            <button type="submit" class="btn btn-sm btn-primary" data-publish>Publish</button>
+            {% endif %}
+        </div>
+    </div>
 
-<form method="post" action="{% if is_new %}/admin/posts{% else %}/admin/posts/{{ content.id }}{% endif %}">
-    <div class="card">
-        <div class="form-row">
-            <div class="form-group">
-                <label for="title">Title</label>
-                <input type="text" id="title" name="title" value="{% if content %}{{ content.title }}{% endif %}" required aria-required="true">
-            </div>
-            <div class="form-group">
-                <label for="slug">Slug</label>
-                <input type="text" id="slug" name="slug" value="{% if content %}{{ content.slug }}{% endif %}" placeholder="auto-generated">
+    <div class="editor-body">
+        <div class="editor-write">
+            <div class="editor-column">
+                <label for="title" class="visually-hidden">Title</label>
+                <textarea id="title" name="title" class="editor-title" rows="1" placeholder="Title" required aria-required="true">{% if content %}{{ content.title }}{% endif %}</textarea>
+
+                <label for="body_markdown" class="visually-hidden">Post body, in Markdown</label>
+                <textarea id="body_markdown" name="body_markdown" class="editor-text" placeholder="Start writing. Markdown works, and you can paste or drop images here." hx-post="/htmx/preview" hx-trigger="input changed delay:500ms" hx-target="#preview">{% if content %}{{ content.body_markdown }}{% endif %}</textarea>
+                <div id="preview" class="editor-preview content">{% if content and content.body_html %}{{ content.body_html | safe }}{% endif %}</div>
+
+                <div class="editor-foot">
+                    <span id="word-count"></span>
+                    <span><kbd>Ctrl</kbd> <kbd>S</kbd> saves, <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>P</kbd> publishes</span>
+                </div>
             </div>
         </div>
 
-        <div class="form-group">
-            <label for="body_markdown">Content (Markdown)</label>
-            <div class="editor-layout" id="editor-layout">
-                <textarea id="body_markdown" name="body_markdown" hx-post="/htmx/preview" hx-trigger="input changed delay:500ms" hx-target="#preview">{% if content %}{{ content.body_markdown }}{% endif %}</textarea>
-                <div class="resize-handle" id="resize-handle"></div>
-                <div id="preview" class="preview content">{% if content and content.body_html %}{{ content.body_html | safe }}{% else %}<p style="color: var(--text-muted);">Preview will appear here...</p>{% endif %}</div>
-            </div>
-        </div>
+        <aside class="editor-settings" id="editor-settings" aria-label="Post settings">
+            <h2>Post settings</h2>
 
-        <div class="form-row">
+            <div class="form-group">
+                <label for="slug">URL slug</label>
+                <input type="text" id="slug" name="slug" class="mono" value="{% if content %}{{ content.slug }}{% endif %}" placeholder="Made from the title">
+                <span class="form-hint">/posts/<span id="slug-preview">{% if content %}{{ content.slug }}{% endif %}</span></span>
+            </div>
+
+            <div class="form-group">
+                <label for="tags">Tags</label>
+                <input type="text" id="tags" name="tags" value="{% if content %}{% for t in content.tags %}{{ t.name }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}" placeholder="rust, self-hosting">
+                <span class="form-hint">Separate with commas.</span>
+            </div>
+
             <div class="form-group">
                 <label for="excerpt">Excerpt</label>
-                <input type="text" id="excerpt" name="excerpt" value="{% if content %}{{ content.excerpt }}{% endif %}" placeholder="auto-generated">
+                <textarea id="excerpt" name="excerpt" rows="3" placeholder="Leave empty to use the first paragraph">{% if content %}{{ content.excerpt }}{% endif %}</textarea>
             </div>
-            <div class="form-group">
-                <label for="tags">Tags (comma separated)</label>
-                <input type="text" id="tags" name="tags" value="">
-            </div>
-        </div>
 
-        <details class="seo-section" style="margin-bottom: 1rem;">
-            <summary style="cursor: pointer; font-weight: 500; padding: 0.5rem 0;">SEO Settings</summary>
-            <div style="padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius); margin-top: 0.5rem;">
-                <div class="form-group">
-                    <label for="meta_title">Meta Title <small style="color: var(--text-muted);">(defaults to post title)</small></label>
-                    <input type="text" id="meta_title" name="meta_title" value="{% if content and content.metadata.meta_title %}{{ content.metadata.meta_title }}{% endif %}" placeholder="{{ content.title | default(value='') }}">
-                </div>
-                <div class="form-group">
-                    <label for="meta_description">Meta Description <small style="color: var(--text-muted);">(defaults to excerpt)</small></label>
-                    <textarea id="meta_description" name="meta_description" rows="2" style="min-height: 60px;">{% if content and content.metadata.meta_description %}{{ content.metadata.meta_description }}{% endif %}</textarea>
-                </div>
-                <div class="form-group" style="margin-bottom: 0;">
-                    <label for="canonical_url">Canonical URL <small style="color: var(--text-muted);">(optional)</small></label>
-                    <input type="url" id="canonical_url" name="canonical_url" value="{% if content and content.metadata.canonical_url %}{{ content.metadata.canonical_url }}{% endif %}" placeholder="https://...">
-                </div>
-            </div>
-        </details>
-
-        <div class="form-row">
             <div class="form-group">
                 <label for="status">Status</label>
-                <select id="status" name="status" onchange="toggleScheduled()">
-                    <option value="draft"{% if is_new %} selected{% elif content %}{% if content.status == "draft" %} selected{% endif %}{% endif %}>Draft</option>
-                    <option value="scheduled"{% if content %}{% if content.status == "scheduled" %} selected{% endif %}{% endif %}>Scheduled</option>
-                    <option value="published"{% if content %}{% if content.status == "published" %} selected{% endif %}{% endif %}>Published</option>
-                    <option value="archived"{% if content %}{% if content.status == "archived" %} selected{% endif %}{% endif %}>Archived</option>
+                <select id="status" name="status">
+                    <option value="draft"{% if status == "draft" %} selected{% endif %}>Draft</option>
+                    <option value="scheduled"{% if status == "scheduled" %} selected{% endif %}>Scheduled</option>
+                    <option value="published"{% if status == "published" %} selected{% endif %}>Published</option>
+                    <option value="archived"{% if status == "archived" %} selected{% endif %}>Archived</option>
                 </select>
             </div>
-            <div class="form-group" id="scheduled-group" style="display: none;">
-                <label for="scheduled_at">Publish At</label>
+
+            <div class="form-group" id="scheduled-group"{% if status != "scheduled" %} hidden{% endif %}>
+                <label for="scheduled_at">Publish at</label>
                 <input type="datetime-local" id="scheduled_at" name="scheduled_at" value="{% if content and content.scheduled_at %}{{ content.scheduled_at | truncate_str(len=16) }}{% endif %}">
             </div>
-        </div>
-        <script>
-            function toggleScheduled() {
-                const status = document.getElementById('status').value;
-                const group = document.getElementById('scheduled-group');
-                group.style.display = status === 'scheduled' ? 'block' : 'none';
-            }
-            toggleScheduled();
 
-            // Resizable editor panes
-            (function() {
-                const layout = document.getElementById('editor-layout');
-                const handle = document.getElementById('resize-handle');
-                const textarea = document.getElementById('body_markdown');
-                const preview = document.getElementById('preview');
+            <details>
+                <summary>Search and social preview</summary>
+                <div class="form-group">
+                    <label for="meta_title">Title for search engines</label>
+                    <input type="text" id="meta_title" name="meta_title" value="{% if content and content.metadata.meta_title %}{{ content.metadata.meta_title }}{% endif %}" placeholder="Uses the post title">
+                </div>
+                <div class="form-group">
+                    <label for="meta_description">Description</label>
+                    <textarea id="meta_description" name="meta_description" rows="3" placeholder="Uses the excerpt">{% if content and content.metadata.meta_description %}{{ content.metadata.meta_description }}{% endif %}</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="canonical_url">Canonical URL</label>
+                    <input type="url" id="canonical_url" name="canonical_url" value="{% if content and content.metadata.canonical_url %}{{ content.metadata.canonical_url }}{% endif %}" placeholder="https://">
+                    <span class="form-hint">Only if this post first appeared somewhere else.</span>
+                </div>
+            </details>
 
-                if (!layout || !handle || !textarea || !preview) return;
-
-                let isDragging = false;
-
-                handle.addEventListener('mousedown', function(e) {
-                    isDragging = true;
-                    handle.classList.add('dragging');
-                    document.body.style.cursor = 'col-resize';
-                    document.body.style.userSelect = 'none';
-                    e.preventDefault();
-                });
-
-                document.addEventListener('mousemove', function(e) {
-                    if (!isDragging) return;
-
-                    const layoutRect = layout.getBoundingClientRect();
-                    const handleWidth = handle.offsetWidth;
-                    const minWidth = 200;
-
-                    let leftWidth = e.clientX - layoutRect.left;
-                    let rightWidth = layoutRect.right - e.clientX - handleWidth;
-
-                    if (leftWidth < minWidth) leftWidth = minWidth;
-                    if (rightWidth < minWidth) rightWidth = minWidth;
-
-                    const totalWidth = layoutRect.width - handleWidth;
-                    const leftPercent = (leftWidth / totalWidth) * 100;
-                    const rightPercent = (rightWidth / totalWidth) * 100;
-
-                    textarea.style.flex = '0 0 ' + leftPercent + '%';
-                    preview.style.flex = '0 0 ' + rightPercent + '%';
-                });
-
-                document.addEventListener('mouseup', function() {
-                    if (isDragging) {
-                        isDragging = false;
-                        handle.classList.remove('dragging');
-                        document.body.style.cursor = '';
-                        document.body.style.userSelect = '';
-                    }
-                });
-            })();
-        </script>
-
-        <div style="display: flex; gap: 1rem; align-items: center;">
-            <button type="submit" class="btn btn-primary">{% if is_new %}Create Post{% else %}Save Changes{% endif %}</button>
-            <a href="/admin/posts" class="btn btn-secondary">Cancel</a>
-            {% if not is_new %}<a href="/admin/posts/{{ content.id }}/versions" class="btn btn-secondary">Version History</a>{% endif %}
-            <small style="color: var(--text-muted); margin-left: auto;">
-                Shortcuts: <kbd style="background: var(--bg-tertiary); padding: 0.1rem 0.4rem; border-radius: 0.25rem;">Cmd/Ctrl+S</kbd> Save
-                <kbd style="background: var(--bg-tertiary); padding: 0.1rem 0.4rem; border-radius: 0.25rem;">Cmd/Ctrl+Shift+P</kbd> Publish
-            </small>
-        </div>
+            {% if not is_new %}
+            <details>
+                <summary>History</summary>
+                <p><a href="/admin/posts/{{ content.id }}/versions">See earlier versions of this post</a></p>
+            </details>
+            {% endif %}
+        </aside>
     </div>
 </form>
 {% endblock %}

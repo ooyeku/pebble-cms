@@ -1,0 +1,116 @@
+/* Basalt: dark, code-forward, monospace throughout. */
+
+/* Tripled :root outranks the light/dark switches in _variables.css, so
+   Basalt stays dark whatever the visitor's system prefers. */
+:root:root:root {
+    color-scheme: dark;
+
+    --font-ui: "Recursive", ui-monospace, "SF Mono", Menlo, monospace;
+    --font-display: var(--font-ui);
+    --font-body: var(--font-ui);
+    --mono: 1;
+
+    --bg: #161b1e;
+    --bg-secondary: #1f262a;
+    --bg-tertiary: #2a3237;
+    --bg-raised: #1b2125;
+    --text: #e6eae3;
+    --text-secondary: #c3cbc6;
+    --text-muted: #8e9a9f;
+    --border: #2e383e;
+    --border-light: #252d31;
+    --border-dark: #3d494f;
+    --rule: #3d494f;
+
+    --color-primary: #f2d857;
+    --color-primary-hover: #f7e690;
+    --color-primary-light: rgb(242 216 87 / 0.12);
+    --color-primary-text: #161b1e;
+    --color-link: #f2d857;
+    --highlight: #f2d857;
+
+    --code-bg: #0f1315;
+    --code-border: #252d31;
+    --code-inline-bg: #252d31;
+
+    --measure: 46rem;
+    --font-size-4xl: 2.25rem;
+    --font-size-5xl: 2.75rem;
+}
+
+.theme-toggle {
+    display: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+.entry-title,
+.article-end .title,
+.series-list a {
+    --casl: 0;
+    font-weight: 650;
+    letter-spacing: 0;
+}
+
+.site-title a::before {
+    content: "~/";
+    color: var(--highlight);
+}
+
+.site-mark {
+    display: none;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
+    box-shadow: none;
+    color: var(--highlight);
+}
+
+.content {
+    font-size: 1rem;
+    line-height: 1.75;
+}
+
+.content blockquote {
+    font-style: normal;
+    font-size: 1em;
+    color: var(--text-secondary);
+}
+
+.entry-title {
+    font-size: 1.25rem;
+}
+
+.entry--compact .entry-title {
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.entry-title a:hover,
+.series-list a:hover,
+.tag-cloud a:hover,
+.article-end a:hover .title {
+    background: none;
+    color: var(--highlight);
+}
+
+.entry-excerpt {
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+}
+
+.year-label {
+    font-size: 1.25rem;
+    color: var(--highlight);
+}
+
+.year-group:not(:first-child) .year-label {
+    color: var(--text-muted);
+}
+
+.year-group {
+    border-top-width: 1px;
+}

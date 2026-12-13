@@ -1,0 +1,23 @@
+{% if total_pages is defined and total_pages > 1 %}
+<nav class="pagination" aria-label="Pagination">
+    {% if page > 1 %}
+    {% if static_mode is defined and static_mode %}
+    <a href="{% if page - 1 == 1 %}/posts{% else %}/posts/page/{{ page - 1 }}{% endif %}">Newer posts</a>
+    {% else %}
+    <a href="/posts?page={{ page - 1 }}">Newer posts</a>
+    {% endif %}
+    {% else %}
+    <span></span>
+    {% endif %}
+    <span class="page-info" aria-current="page">Page {{ page }} of {{ total_pages }}</span>
+    {% if page < total_pages %}
+    {% if static_mode is defined and static_mode %}
+    <a href="/posts/page/{{ page + 1 }}">Older posts</a>
+    {% else %}
+    <a href="/posts?page={{ page + 1 }}">Older posts</a>
+    {% endif %}
+    {% else %}
+    <span></span>
+    {% endif %}
+</nav>
+{% endif %}

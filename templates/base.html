@@ -1,7 +1,7 @@
 <!doctype html>
 <html
     lang="{{ site.language | default(value='en') }}"
-    class="site-theme-{{ theme.name | default(value='default') }}"
+    class="site-theme-{{ theme_name | default(value='pebble') }}"
 >
     <head>
         <meta charset="utf-8" />
@@ -17,9 +17,19 @@
             href="/feed.xml"
             title="{{ site.title }}"
         />
-        <style>
-            {% include "css/bundle.css" %}
-        </style>
+        <link
+            rel="alternate"
+            type="application/feed+json"
+            href="/feed.json"
+            title="{{ site.title }}"
+        />
+        <script src="{{ asset(path='js/theme.js') }}"></script>
+        {% set active_theme = theme_name | default(value='pebble') %}
+        {% if active_theme != "chalk" %}
+        <link rel="preload" href="/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="/fonts/literata.woff2" as="font" type="font/woff2" crossorigin />
+        {% endif %}
+        <link rel="stylesheet" href="{{ asset(path='css/site-' ~ active_theme ~ '.css') }}" />
         {% if theme_custom_css %}
         <style>
             :root { {{ theme_custom_css | safe }} }
@@ -27,81 +37,35 @@
         {% endif %} {% block head %}{% endblock %}
     </head>
     <body>
-        <a href="#main-content" class="skip-link">Skip to main content</a>
+        <a href="#main-content" class="skip-link">Skip to content</a>
         <header class="site-header">
             <div class="container">
-                <h1 class="site-title"><a href="/">{{ site.title }}</a></h1>
-                <nav class="site-nav" aria-label="Main navigation">
-                    <a href="/">Home</a>
-                    <a href="/posts">Posts</a>
-                    <a href="/tags">Tags</a>
-                    <a href="/search">Search</a>
-                    {% if user and not production_mode %}<a href="/admin"
-                        >Admin</a
-                    >{% endif %}
+                <p class="site-title">
+                    <a href="/">
+                        <svg class="site-mark" width="30" height="26" viewBox="0 0 48 42" aria-hidden="true">
+                            <path d="M23 2c12.5-.6 23 6.8 23 18.3C46 32.6 36.4 40 23.6 40 10.7 40 2 33.4 2 22.6 2 11 10.4 2.6 23 2z" fill="currentColor" />
+                        </svg>
+                        <span>{{ site.title }}</span>
+                    </a>
+                </p>
+                <nav class="site-nav" aria-label="Main">
+                    <a href="/posts"{% block nav_posts %}{% endblock %}>Posts</a>
+                    <a href="/tags"{% block nav_tags %}{% endblock %}>Tags</a>
+                    <a href="/search"{% block nav_search %}{% endblock %}>Search</a>
+                    <a href="/feed.xml">RSS</a>
+                    {% if user and not production_mode %}<a href="/admin">Admin</a>{% endif %}
                     <button
+                        type="button"
                         class="theme-toggle"
                         id="theme-toggle"
-                        title="Toggle theme"
-                        aria-label="Toggle theme"
+                        aria-label="Switch between light and dark"
                     >
-                        <svg
-                            class="icon-sun"
-                            width="18"
-                            height="18"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                        >
-                            <circle cx="12" cy="12" r="5"></circle>
-                            <line x1="12" y1="1" x2="12" y2="3"></line>
-                            <line x1="12" y1="21" x2="12" y2="23"></line>
-                            <line
-                                x1="4.22"
-                                y1="4.22"
-                                x2="5.64"
-                                y2="5.64"
-                            ></line>
-                            <line
-                                x1="18.36"
-                                y1="18.36"
-                                x2="19.78"
-                                y2="19.78"
-                            ></line>
-                            <line x1="1" y1="12" x2="3" y2="12"></line>
-                            <line x1="21" y1="12" x2="23" y2="12"></line>
-                            <line
-                                x1="4.22"
-                                y1="19.78"
-                                x2="5.64"
-                                y2="18.36"
-                            ></line>
-                            <line
-                                x1="18.36"
-                                y1="5.64"
-                                x2="19.78"
-                                y2="4.22"
-                            ></line>
+                        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4.5"></circle>
+                            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
                         </svg>
-                        <svg
-                            class="icon-moon"
-                            width="18"
-                            height="18"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                        >
-                            <path
-                                d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
-                            ></path>
+                        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
                         </svg>
                     </button>
                 </nav>
@@ -112,11 +76,12 @@
         </main>
         <footer class="site-footer">
             <div class="container">
-                <span>&copy; {{ site.title }}</span>
-                <a href="/feed.xml">RSS</a>
+                <div class="site-footer-inner">
+                    <span>{{ site.title }}</span>
+                    <span><a href="/feed.xml">RSS</a> &nbsp; <a href="/feed.json">JSON feed</a></span>
+                </div>
             </div>
         </footer>
-        <script src="/js/theme.js"></script>
         {% block scripts %}{% endblock %}
     </body>
 </html>

@@ -1,0 +1,117 @@
+/* Folio: for long essays and cover images. Literata does the talking. */
+
+:root {
+    --font-display: "Literata", Charter, Georgia, serif;
+    --container-max: 70rem;
+    --measure: 40rem;
+}
+
+:root,
+html.theme-light {
+    --bg: #f4f4f6;
+    --bg-secondary: #eaeaee;
+    --bg-tertiary: #dcdce3;
+    --bg-raised: #fafafb;
+    --text: #20202a;
+    --text-secondary: #3c3c4a;
+    --text-muted: #5f5f70;
+    --border: #d8d8df;
+    --border-dark: #bdbdc8;
+    --rule: #20202a;
+    --color-primary: #6b2d5c;
+    --color-primary-hover: #4f1f44;
+    --color-primary-light: rgb(107 45 92 / 0.1);
+    --color-primary-text: #ffffff;
+    --color-link: #6b2d5c;
+    --highlight: #f2d857;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not(.theme-light) {
+        --bg: #17171c;
+        --bg-secondary: #202027;
+        --bg-raised: #1c1c22;
+        --text: #ececf1;
+        --text-secondary: #cfcfd8;
+        --text-muted: #9d9dab;
+        --border: #2f2f38;
+        --rule: #cfcfd8;
+        --color-primary: #d99bc7;
+        --color-primary-hover: #ebc0de;
+        --color-primary-text: #17171c;
+        --color-link: #d99bc7;
+    }
+}
+
+html.theme-dark {
+    --bg: #17171c;
+    --bg-secondary: #202027;
+    --bg-raised: #1c1c22;
+    --text: #ececf1;
+    --text-secondary: #cfcfd8;
+    --text-muted: #9d9dab;
+    --border: #2f2f38;
+    --rule: #cfcfd8;
+    --color-primary: #d99bc7;
+    --color-primary-hover: #ebc0de;
+    --color-primary-text: #17171c;
+    --color-link: #d99bc7;
+}
+
+h1,
+h2,
+h3,
+.entry-title,
+.article-end .title,
+.series-list a {
+    --casl: 0;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+.site-title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+}
+
+.site-mark {
+    display: none;
+}
+
+.intro-lede {
+    font-style: italic;
+}
+
+/* The newest post is set large, the rest in two columns. */
+.year-group:first-child .entry:first-child .entry-title {
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    line-height: 1.04;
+}
+
+.year-group:first-child .entry:first-child .entry-excerpt {
+    font-size: 1.3125rem;
+}
+
+.entry-cover {
+    display: block;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    width: 100%;
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-3);
+}
+
+.article-title {
+    font-weight: 600;
+    font-size: clamp(2.5rem, 7vw, 4.25rem);
+    line-height: 1;
+}
+
+.article {
+    max-width: 46rem;
+}
+
+.content {
+    font-size: 1.25rem;
+}

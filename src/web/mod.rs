@@ -1,3 +1,4 @@
+pub mod assets;
 mod error;
 mod extractors;
 mod handlers;

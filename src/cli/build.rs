@@ -44,6 +44,7 @@ fn make_context(state: &AppState) -> Context {
     let mut ctx = Context::new();
     ctx.insert("site", &config.site);
     ctx.insert("theme", &config.theme);
+    ctx.insert("theme_name", config.theme.resolved_name());
     ctx.insert("homepage_config", &config.homepage);
     ctx.insert("production_mode", &true);
     ctx.insert("static_mode", &true);
@@ -511,14 +512,17 @@ fn copy_media(config: &Config, output_dir: &Path) -> Result<()> {
 }
 
 fn copy_static_assets(state: &AppState, output_dir: &Path) -> Result<()> {
-    let js_dir = output_dir.join("js");
-    fs::create_dir_all(&js_dir)?;
-
-    for (filename, content) in &state.static_assets {
-        fs::write(js_dir.join(filename), content)?;
+    let mut count = 0;
+    for (path, asset) in state.assets.iter() {
+        let target = output_dir.join(path);
+        if let Some(parent) = target.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::write(target, &asset.body)?;
+        count += 1;
     }
 
-    tracing::info!("Copied {} static JS assets", state.static_assets.len());
+    tracing::info!("Copied {} static assets", count);
     Ok(())
 }
 
