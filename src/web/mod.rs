@@ -25,9 +25,13 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Instant;
 use tokio::net::TcpListener;
-use tower_http::compression::CompressionLayer;
+use tower_http::compression::{CompressionLayer, CompressionLevel};
 use tower_http::timeout::TimeoutLayer;
 use tower_http::trace::TraceLayer;
+
+/// gzip level for dynamic responses. The library default (6) spent about
+/// twice the CPU of level 4 on rendered pages for roughly 15% smaller output.
+const COMPRESSION_LEVEL: CompressionLevel = CompressionLevel::Precise(4);
 
 pub async fn serve(
     config: Config,
@@ -75,7 +79,7 @@ pub async fn serve(
             analytics_middleware,
         ))
         .layer(middleware::from_fn(security::apply_security_headers))
-        .layer(CompressionLayer::new())
+        .layer(CompressionLayer::new().quality(COMPRESSION_LEVEL))
         .layer(TimeoutLayer::with_status_code(
             axum::http::StatusCode::GATEWAY_TIMEOUT,
             std::time::Duration::from_secs(30),
@@ -125,7 +129,7 @@ pub async fn serve_production(
             analytics_middleware,
         ))
         .layer(middleware::from_fn(security::apply_security_headers))
-        .layer(CompressionLayer::new())
+        .layer(CompressionLayer::new().quality(COMPRESSION_LEVEL))
         .layer(TimeoutLayer::with_status_code(
             axum::http::StatusCode::GATEWAY_TIMEOUT,
             std::time::Duration::from_secs(30),
